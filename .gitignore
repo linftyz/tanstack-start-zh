@@ -5,3 +5,8 @@ dist
 .source
 src/pages.gen.ts
 reference/
+
+# Wrangler 缓存（wrangler.jsonc 为已提交的部署配置）
+/.wrangler/
+/wrangler.json
+/wrangler.toml

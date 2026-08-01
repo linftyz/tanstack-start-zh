@@ -32,9 +32,24 @@ content/                # 翻译文档（MDX）
   styling-metadata/     # 样式与元数据
   tutorial/             # 教程
 source.config.ts        # Fumadocs 内容源配置
-press.config.tsx        # Fumapress 站点配置
+press.config.tsx        # Fumapress 站点配置（mode: static）
+wrangler.jsonc          # Cloudflare Workers 部署配置（静态资源）
 AGENTS.md               # 翻译规范与验证命令
 ```
+
+## 部署（Cloudflare Workers Static Assets）
+
+站点以 `mode: 'static'` 构建为**纯静态站点**（含静态搜索接口 `/api/search`），通过 Cloudflare Workers Static Assets 部署，无需服务器：
+
+```sh
+pnpm check              # 类型检查 + 构建 + wrangler 干跑验证
+wrangler login          # 登录 Cloudflare（一次）
+pnpm deploy             # 构建并部署
+```
+
+**部署前需完成：**
+1. 设置域名：`src/site.config.ts` 读取 `SITE_URL` 环境变量（如 `SITE_URL=https://docs.example.com pnpm deploy`），或直接改该文件里的 `url`；`wrangler.jsonc` 中 `routes[0].pattern` 需改为同一域名，并在 Cloudflare 完成域名接入
+2. 若想先临时用 `*.workers.dev` 访问，把 `wrangler.jsonc` 的 `workers_dev` 改为 `true`
 
 ## 版权与许可
 

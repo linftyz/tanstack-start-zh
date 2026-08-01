@@ -2,13 +2,17 @@ import { defineConfig } from "fumapress";
 import { fumadocsMdx } from "fumapress/adapters/mdx";
 import { flexsearchPlugin } from "fumapress/plugins/flexsearch";
 import { llmsPlugin } from "fumapress/plugins/llms.txt";
+import { sitemapPlugin } from "fumapress/plugins/sitemap";
 import { takumiPlugin } from "fumapress/plugins/takumi";
 import { docs } from "./.source/server";
+import { siteConfig } from "./src/site.config";
 
 export default defineConfig({
+  mode: "static",
   content: docs.toFumadocsSource(),
   site: {
-    name: "TanStack Start 中文文档",
+    name: siteConfig.name,
+    baseUrl: siteConfig.url,
   },
   meta: {
     root() {
@@ -25,5 +29,5 @@ export default defineConfig({
     },
   },
 })
-  .plugins(flexsearchPlugin(), llmsPlugin(), takumiPlugin())
+  .plugins(flexsearchPlugin(), llmsPlugin(), sitemapPlugin(), takumiPlugin())
   .adapters(fumadocsMdx());
