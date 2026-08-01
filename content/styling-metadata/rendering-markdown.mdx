@@ -1,0 +1,501 @@
+---
+title: 渲染 Markdown
+---
+
+本指南介绍两种在 TanStack Start 应用中导入和渲染 Markdown 内容的方法：
+
+1. **静态 Markdown**：用 `content-collections` 在构建时加载（比如博客文章）
+2. **动态 Markdown**：运行时从 GitHub 或任何远程来源获取
+
+两种方法共享一个使用 `unified` 生态的渲染管线。
+
+## 搭建 Markdown 处理器
+
+两种方法都用同一个「Markdown 转 HTML」的处理管线。首先安装所需的依赖：
+
+```bash
+npm install unified remark-parse remark-gfm remark-rehype rehype-raw rehype-slug rehype-autolink-headings rehype-stringify shiki html-react-parser gray-matter
+```
+
+创建一个 markdown 处理器工具：
+
+```tsx
+// src/utils/markdown.ts
+import { unified } from 'unified'
+import remarkParse from 'remark-parse'
+import remarkGfm from 'remark-gfm'
+import remarkRehype from 'remark-rehype'
+import rehypeRaw from 'rehype-raw'
+import rehypeSlug from 'rehype-slug'
+import rehypeAutolinkHeadings from 'rehype-autolink-headings'
+import rehypeStringify from 'rehype-stringify'
+
+export type MarkdownHeading = {
+  id: string
+  text: string
+  level: number
+}
+
+export type MarkdownResult = {
+  markup: string
+  headings: Array<MarkdownHeading>
+}
+
+export async function renderMarkdown(content: string): Promise<MarkdownResult> {
+  const headings: Array<MarkdownHeading> = []
+
+  const result = await unified()
+    .use(remarkParse) // Parse markdown
+    .use(remarkGfm) // Support GitHub Flavored Markdown
+    .use(remarkRehype, { allowDangerousHtml: true }) // Convert to HTML AST
+    .use(rehypeRaw) // Process raw HTML in markdown
+    .use(rehypeSlug) // Add IDs to headings
+    .use(rehypeAutolinkHeadings, {
+      behavior: 'wrap',
+      properties: { className: ['anchor'] },
+    })
+    .use(() => (tree) => {
+      // Extract headings for table of contents
+      const { visit } = require('unist-util-visit')
+      const { toString } = require('hast-util-to-string')
+
+      visit(tree, 'element', (node: any) => {
+        if (['h1', 'h2', 'h3', 'h4', 'h5', 'h6'].includes(node.tagName)) {
+          headings.push({
+            id: node.properties?.id || '',
+            text: toString(node),
+            level: parseInt(node.tagName.charAt(1), 10),
+          })
+        }
+      })
+    })
+    .use(rehypeStringify) // Serialize to HTML string
+    .process(content)
+
+  return {
+    markup: String(result),
+    headings,
+  }
+}
+```
+
+## 创建一个 Markdown 组件
+
+创建一个 React 组件，用自定义的元素处理逻辑渲染处理后的 HTML：
+
+```tsx
+// src/components/Markdown.tsx
+import parse, { type HTMLReactParserOptions, Element } from 'html-react-parser'
+import { renderMarkdown, type MarkdownResult } from '~/utils/markdown'
+
+type MarkdownProps = {
+  content: string
+  className?: string
+}
+
+export function Markdown({ content, className }: MarkdownProps) {
+  const [result, setResult] = useState<MarkdownResult | null>(null)
+
+  useEffect(() => {
+    renderMarkdown(content).then(setResult)
+  }, [content])
+
+  if (!result) {
+    return <div className={className}>Loading...</div>
+  }
+
+  const options: HTMLReactParserOptions = {
+    replace: (domNode) => {
+      if (domNode instanceof Element) {
+        // Customize rendering of specific elements
+        if (domNode.name === 'a') {
+          // Handle links
+          const href = domNode.attribs.href
+          if (href?.startsWith('/')) {
+            // Internal link - use your router's Link component
+            return (
+              <Link to={href}>{domToReact(domNode.children, options)}</Link>
+            )
+          }
+        }
+
+        if (domNode.name === 'img') {
+          // Add lazy loading to images
+          return (
+            <img
+              {...domNode.attribs}
+              loading="lazy"
+              className="rounded-lg shadow-md"
+            />
+          )
+        }
+      }
+    },
+  }
+
+  return <div className={className}>{parse(result.markup, options)}</div>
+}
+```
+
+## 方法 1：用 content-collections 做静态 Markdown
+
+`content-collections` 包非常适合博客文章这类包含在仓库中的静态内容。它在构建时处理 Markdown 文件，并提供类型安全的访问方式。
+
+### 安装
+
+```bash
+npm install @content-collections/core @content-collections/vite
+```
+
+### 配置
+
+在项目根目录创建一个 `content-collections.ts` 文件：
+
+```tsx
+// content-collections.ts
+import { defineCollection, defineConfig } from '@content-collections/core'
+import matter from 'gray-matter'
+
+function extractFrontMatter(content: string) {
+  const { data, content: body, excerpt } = matter(content, { excerpt: true })
+  return { data, body, excerpt: excerpt || '' }
+}
+
+const posts = defineCollection({
+  name: 'posts',
+  directory: './src/blog', // Directory containing your .md files
+  include: '*.md',
+  schema: (z) => ({
+    title: z.string(),
+    published: z.string().date(),
+    description: z.string().optional(),
+    authors: z.string().array(),
+  }),
+  transform: ({ content, ...post }) => {
+    const frontMatter = extractFrontMatter(content)
+
+    // Extract header image (first image in the document)
+    const headerImageMatch = content.match(/!\[([^\]]*)\]\(([^)]+)\)/)
+    const headerImage = headerImageMatch ? headerImageMatch[2] : undefined
+
+    return {
+      ...post,
+      slug: post._meta.path,
+      excerpt: frontMatter.excerpt,
+      description: frontMatter.data.description,
+      headerImage,
+      content: frontMatter.body,
+    }
+  },
+})
+
+export default defineConfig({
+  collections: [posts],
+})
+```
+
+### Vite 集成
+
+把 content-collections 插件添加到你的 Vite 配置：
+
+```tsx
+// app.config.ts
+import { defineConfig } from '@tanstack/react-start/config'
+import contentCollections from '@content-collections/vite'
+
+export default defineConfig({
+  vite: {
+    plugins: [contentCollections()],
+  },
+})
+```
+
+### 创建博客文章
+
+在你指定的目录中创建 Markdown 文件：
+
+````markdown
+<!-- src/blog/hello-world.md -->
+
+---
+title: Hello World
+published: 2024-01-15
+authors:
+  - Jane Doe
+description: My first blog post
+---
+
+![Hero Image](/images/hero.jpg)
+
+Welcome to my blog! This is my first post.
+
+## Getting Started
+
+Here's some content with **bold** and _italic_ text.
+
+```javascript
+console.log('Hello, world!')
+```
+````
+
+### 使用集合
+
+通过生成的集合访问你的文章：
+
+```tsx
+// src/routes/blog.index.tsx
+import { createFileRoute } from '@tanstack/react-router'
+import { allPosts } from 'content-collections'
+
+export const Route = createFileRoute('/blog/')({
+  component: BlogIndex,
+})
+
+function BlogIndex() {
+  // Posts are sorted by published date
+  const sortedPosts = allPosts.sort(
+    (a, b) => new Date(b.published).getTime() - new Date(a.published).getTime(),
+  )
+
+  return (
+    <div>
+      <h1>Blog</h1>
+      <ul>
+        {sortedPosts.map((post) => (
+          <li key={post.slug}>
+            <Link to="/blog/$slug" params={{ slug: post.slug }}>
+              <h2>{post.title}</h2>
+              <p>{post.excerpt}</p>
+              <span>{post.published}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+```
+
+### 渲染单篇文章
+
+```tsx
+// src/routes/blog.$slug.tsx
+import { createFileRoute, notFound } from '@tanstack/react-router'
+import { allPosts } from 'content-collections'
+import { Markdown } from '~/components/Markdown'
+
+export const Route = createFileRoute('/blog/$slug')({
+  loader: ({ params }) => {
+    const post = allPosts.find((p) => p.slug === params.slug)
+    if (!post) {
+      throw notFound()
+    }
+    return post
+  },
+  component: BlogPost,
+})
+
+function BlogPost() {
+  const post = Route.useLoaderData()
+
+  return (
+    <article>
+      <header>
+        <h1>{post.title}</h1>
+        <p>
+          By {post.authors.join(', ')} on {post.published}
+        </p>
+      </header>
+      <Markdown content={post.content} className="prose" />
+    </article>
+  )
+}
+```
+
+## 方法 2：来自远程来源的动态 Markdown
+
+对于存储在外部（比如 GitHub 仓库）的内容，你可以用服务器函数动态获取并渲染 Markdown。
+
+### 创建一个获取工具
+
+```tsx
+// src/utils/docs.server.ts
+import { createServerFn } from '@tanstack/react-start'
+import matter from 'gray-matter'
+
+type FetchDocsParams = {
+  repo: string // e.g., 'tanstack/router'
+  branch: string // e.g., 'main'
+  filePath: string // e.g., 'docs/guide/getting-started.md'
+}
+
+export const fetchDocs = createServerFn({ method: 'GET' })
+  .validator((params: FetchDocsParams) => params)
+  .handler(async ({ data: { repo, branch, filePath } }) => {
+    const url = `https://raw.githubusercontent.com/${repo}/${branch}/${filePath}`
+
+    const response = await fetch(url, {
+      headers: {
+        // Add GitHub token for private repos or higher rate limits
+        // Authorization: `token ${process.env.GITHUB_TOKEN}`,
+      },
+    })
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch: ${response.status}`)
+    }
+
+    const rawContent = await response.text()
+    const { data: frontmatter, content } = matter(rawContent)
+
+    return {
+      frontmatter,
+      content,
+      filePath,
+    }
+  })
+```
+
+### 添加缓存头
+
+对于生产环境，添加合适的缓存头：
+
+```tsx
+export const fetchDocs = createServerFn({ method: 'GET' })
+  .validator((params: FetchDocsParams) => params)
+  .handler(async ({ data: { repo, branch, filePath }, context }) => {
+    // Set cache headers for CDN caching
+    context.response.headers.set(
+      'Cache-Control',
+      'public, max-age=0, must-revalidate',
+    )
+    context.response.headers.set(
+      'CDN-Cache-Control',
+      'max-age=300, stale-while-revalidate=300',
+    )
+
+    // ... fetch logic
+  })
+```
+
+### 在路由中使用动态 Markdown
+
+```tsx
+// src/routes/docs.$path.tsx
+import { createFileRoute } from '@tanstack/react-router'
+import { fetchDocs } from '~/utils/docs.server'
+import { Markdown } from '~/components/Markdown'
+
+export const Route = createFileRoute('/docs/$path')({
+  loader: async ({ params }) => {
+    return fetchDocs({
+      data: {
+        repo: 'your-org/your-repo',
+        branch: 'main',
+        filePath: `docs/${params.path}.md`,
+      },
+    })
+  },
+  component: DocsPage,
+})
+
+function DocsPage() {
+  const { frontmatter, content } = Route.useLoaderData()
+
+  return (
+    <article>
+      <h1>{frontmatter.title}</h1>
+      <Markdown content={content} className="prose" />
+    </article>
+  )
+}
+```
+
+### 获取目录内容
+
+要从 GitHub 目录构建导航：
+
+```tsx
+// src/utils/docs.server.ts
+type GitHubContent = {
+  name: string
+  path: string
+  type: 'file' | 'dir'
+}
+
+export const fetchRepoContents = createServerFn({ method: 'GET' })
+  .validator((params: { repo: string; branch: string; path: string }) => params)
+  .handler(async ({ data: { repo, branch, path } }) => {
+    const url = `https://api.github.com/repos/${repo}/contents/${path}?ref=${branch}`
+
+    const response = await fetch(url, {
+      headers: {
+        Accept: 'application/vnd.github.v3+json',
+        // Authorization: `token ${process.env.GITHUB_TOKEN}`,
+      },
+    })
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch contents: ${response.status}`)
+    }
+
+    const contents: Array<GitHubContent> = await response.json()
+
+    return contents
+      .filter((item) => item.type === 'file' && item.name.endsWith('.md'))
+      .map((item) => ({
+        name: item.name.replace('.md', ''),
+        path: item.path,
+      }))
+  })
+```
+
+## 用 Shiki 添加语法高亮
+
+要为代码块提供语法高亮，把 Shiki 集成到你的 Markdown 处理器中：
+
+```tsx
+// src/utils/markdown.ts
+import { codeToHtml } from 'shiki'
+
+// Process code blocks after parsing
+export async function highlightCode(
+  code: string,
+  language: string,
+): Promise<string> {
+  return codeToHtml(code, {
+    lang: language,
+    themes: {
+      light: 'github-light',
+      dark: 'tokyo-night',
+    },
+  })
+}
+```
+
+然后在你的 Markdown 组件中处理代码块：
+
+```tsx
+// In your Markdown component's replace function
+if (domNode.name === 'pre') {
+  const codeElement = domNode.children.find(
+    (child) => child instanceof Element && child.name === 'code',
+  )
+  if (codeElement) {
+    const className = codeElement.attribs.class || ''
+    const language = className.replace('language-', '') || 'text'
+    const code = getText(codeElement)
+
+    return <CodeBlock code={code} language={language} />
+  }
+}
+```
+
+## 总结
+
+| 方式 | 最适合 | 优点 | 缺点 |
+| --- | --- | --- | --- |
+| content-collections | 博客文章、随应用打包的静态文档 | 类型安全、构建时处理、运行时快 | 内容更新需要重新构建 |
+| 动态获取 | 外部文档、频繁更新的内容 | 始终新鲜、无需重新构建 | 运行时开销、需要错误处理 |
+
+选择最适合你内容更新频率和部署工作流的方式。对于混合场景，你可以在同一个应用中同时使用两种方法。

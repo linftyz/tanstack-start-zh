@@ -1,0 +1,452 @@
+---
+title: 托管与部署
+---
+
+import { Tabs, Tab } from 'fumadocs-ui/components/tabs'
+
+托管（Hosting）是把你的应用部署到互联网上、让用户可以访问的过程。这是任何 Web 开发项目的关键一环，确保你的应用能被全世界访问。TanStack Start 支持 Vite 和 Rsbuild，为你提供灵活构建产物，适配不同的托管平台和运行时。
+
+## 该用什么？
+
+TanStack Start **设计上适用于任何托管平台**，所以如果你心里已经有了托管平台，可以用 TanStack Start 提供的全栈 API 把应用部署到那里。
+
+不过，由于托管是影响应用性能、可靠性和可扩展性最关键的因素之一，我们建议使用我们的**官方托管合作伙伴**之一：[Cloudflare](https://www.cloudflare.com?utm_source=tanstack)、[Netlify](https://www.netlify.com?utm_source=tanstack) 或 [Railway](https://railway.com?utm_source=tanstack)。
+
+## 部署
+
+选定部署目标后，可以按照下面的部署指南，把 TanStack Start 应用部署到你选择的托管平台：
+
+- **Cloudflare Workers**（官方合作伙伴）：部署到 Cloudflare Workers
+- **Netlify**（官方合作伙伴）：部署到 Netlify
+- **Railway**（官方合作伙伴）：部署到 Railway
+- **Nitro**：使用 Nitro 部署
+- **Vercel**：部署到 Vercel
+- **Node.js 服务器 / Docker**：部署到 Node.js 服务器
+- **Bun**：部署到 Bun 服务器
+- **Appwrite Sites**：部署到 Appwrite Sites
+- ……还会有更多！
+
+### Cloudflare Workers ⭐ 官方合作伙伴
+
+[Cloudflare](https://www.cloudflare.com?utm_source=tanstack)
+
+部署到 Cloudflare Workers 时，在用户能使用你的应用之前，需要先完成几个额外的步骤。
+官方的 Cloudflare Workers 方案目前通过 `@cloudflare/vite-plugin` 使用 Vite。
+
+1. 安装 `@cloudflare/vite-plugin` 和 `wrangler`
+
+```bash
+pnpm add -D @cloudflare/vite-plugin wrangler
+```
+
+2. 把 Cloudflare 插件添加到你的 `vite.config.ts` 文件
+
+```ts
+// vite.config.ts
+import { defineConfig } from 'vite'
+import { tanstackStart } from '@tanstack/react-start/plugin/vite'
+import { cloudflare } from '@cloudflare/vite-plugin'
+import viteReact from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [
+    cloudflare({ viteEnvironment: { name: 'ssr' } }),
+    tanstackStart(),
+    viteReact(),
+  ],
+})
+```
+
+3. 添加一个 `wrangler.jsonc` 配置文件
+
+```json
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tanstack-start-app",
+  "compatibility_date": "2025-09-02",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "@tanstack/react-start/server-entry"
+}
+```
+
+4. 修改 `package.json` 中的脚本
+
+```json
+{
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build && tsc --noEmit",
+    // ============ 👇 remove this line ============
+    "start": "node .output/server/index.mjs",
+    // ============ 👇 add these lines ============
+    "preview": "vite preview",
+    "deploy": "npm run build && wrangler deploy",
+    "cf-typegen": "wrangler types"
+  }
+}
+```
+
+5. 用 Wrangler 登录，向你的 Cloudflare 账户认证。
+
+```bash
+npx wrangler login
+```
+
+或者如果使用 pnpm：
+
+```bash
+pnpm dlx wrangler login
+```
+
+用 `wrangler whoami` 查看当前用户。
+
+6. 部署
+
+```bash
+pnpm run deploy
+```
+
+用它们的一键部署流程把应用部署到 Cloudflare Workers，然后就大功告成了！
+
+Cloudflare Workers 的完整 TanStack Start 示例见[这里](https://github.com/TanStack/router/tree/main/examples/react/start-basic-cloudflare)。
+
+### Netlify ⭐ 官方合作伙伴
+
+[Netlify](https://www.netlify.com?utm_source=tanstack)
+
+官方的 Netlify 方案目前通过 [`@netlify/vite-plugin-tanstack-start`](https://www.npmjs.com/package/@netlify/vite-plugin-tanstack-start) 使用 Vite，它会把你的构建配置成适合 Netlify 部署，并在本地开发中提供完整的 Netlify 生产平台模拟：
+
+```bash
+npm install --save-dev @netlify/vite-plugin-tanstack-start
+# or...
+pnpm add --save-dev @netlify/vite-plugin-tanstack-start
+# or yarn, bun, etc.
+```
+
+```ts
+// vite.config.ts
+import { defineConfig } from 'vite'
+import { tanstackStart } from '@tanstack/react-start/plugin/vite'
+import netlify from '@netlify/vite-plugin-tanstack-start' // ← add this
+import viteReact from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [
+    tanstackStart(),
+    netlify(), // ← add this (anywhere in the array is fine)
+    viteReact(),
+  ],
+})
+```
+
+最后，用 [Netlify CLI](https://developers.netlify.com/cli/) 部署你的应用：
+
+```bash
+npx netlify deploy
+```
+
+如果这是一个新的 Netlify 项目，它会提示你初始化，并自动为你配置好构建设置。
+
+更详细的文档请看完整的 [TanStack Start on Netlify docs](https://docs.netlify.com/build/frameworks/framework-setup-guides/tanstack-start/)。
+
+#### 手动配置
+
+或者，如果你更喜欢手动配置，可以在项目根目录添加一个 `netlify.toml` 文件：
+
+```toml
+[build]
+  command = "vite build"
+  publish = "dist/client"
+[dev]
+  command = "vite dev"
+  port = 3000
+```
+
+或者直接在 [Netlify 应用](https://docs.netlify.com/build/configure-builds/overview/#build-settings)中设置上述配置。
+
+#### 其他部署方式
+
+Netlify 还支持其他部署方式，比如[从 GitHub、GitLab 等托管的 git 仓库持续部署](https://docs.netlify.com/start/quickstarts/deploy-from-repository/)、[从模板开始](https://docs.netlify.com/start/quickstarts/deploy-from-template/)、[从 AI 代码生成工具部署或导入](https://docs.netlify.com/start/quickstarts/deploy-from-ai-code-generation-tool/)以及[更多](https://docs.netlify.com/deploy/create-deploys/)。
+
+### Railway ⭐ 官方合作伙伴
+
+[Railway](https://railway.com?utm_source=tanstack)
+
+Railway 提供零配置的即时部署。先按照下面的 [`Nitro`](#nitro) 部署说明操作，再部署到 Railway：
+
+1. 把你的代码推送到一个 GitHub 仓库
+
+2. 在 [railway.com](https://railway.com?utm_source=tanstack) 把你的仓库连接到 Railway
+
+3. Railway 会自动检测你的构建设置并部署你的应用
+
+Railway 自动提供：
+
+- **自动部署**：每次推送代码到仓库时
+- **内置数据库**（Postgres、MySQL、Redis、MongoDB）
+- **拉取请求的预览环境**
+- **自动 HTTPS** 和自定义域名
+
+更多细节见 [Railway 的文档](https://docs.railway.com)。
+
+### Nitro
+
+[Nitro](https://nitro.build/) 是一个与平台无关的层，让你能把 TanStack Start 应用部署到[各种各样的托管平台](https://nitro.build/deploy)。
+
+**⚠️ [`nitro/vite`](https://nitro.build/) 插件原生与 Vite Environments API 集成，作为 TanStack Start 的底层构建工具。它仍处于积极开发中，并定期更新。请把你遇到的所有问题连同一个可复现示例一起提交，以便调查。**
+
+1. 安装 `nitro`：
+
+```bash
+npm install nitro
+```
+
+2. 把 `nitro/vite` 插件添加到你的 `vite.config.ts` 文件：
+
+```tsx
+import { tanstackStart } from '@tanstack/react-start/plugin/vite'
+import { defineConfig } from 'vite'
+import { nitro } from 'nitro/vite'
+import viteReact from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [tanstackStart(), nitro(), viteReact()],
+})
+```
+
+#### 性能提示：FastResponse
+
+如果你用 Nitro 部署到 Node.js（底层使用 [srvx](https://srvx.h3.dev/)），可以把全局 `Response` 构造函数替换成 srvx 优化的 `FastResponse`，获得约 5% 的吞吐量提升。
+
+首先安装 srvx：
+
+```bash
+npm install srvx
+```
+
+然后把它添加到你的服务器入口点（`src/server.ts`）：
+
+```ts
+import { FastResponse } from 'srvx'
+globalThis.Response = FastResponse
+```
+
+这是因为 srvx 的 `FastResponse` 包含一个优化的 `_toNodeResponse()` 路径，避免了标准 Web `Response` 到 Node.js 转换的开销。这个优化只适用于使用 Nitro/h3/srvx 的 Node.js 部署。
+
+### Vercel
+
+按照上面的 [`Nitro`](#nitro) 部署说明操作。
+用一键部署流程把你的应用部署到 Vercel，然后就大功告成了！
+
+### Node.js / Docker
+
+使用与你构建工具匹配的 Node.js 部署形态。
+
+<Tabs items={["Vite", "Rsbuild"]}>
+  <Tab value="Vite">
+    按照上面的 [`Nitro`](#nitro) 部署说明操作。用 `node` 命令从构建产物文件启动你的应用。
+
+    确保 `package.json` 中有 `build` 和 `start` 两个 npm 脚本：
+
+    ```json
+        "build": "vite build",
+        "start": "node .output/server/index.mjs"
+    ```
+  </Tab>
+  <Tab value="Rsbuild">
+    Rsbuild 生产构建会把客户端资源输出到 `dist/client`，把服务端打包产物输出到 `dist/server/index.js`。服务端打包产物导出一个 fetch 风格的 Start 服务器入口：
+
+    ```ts
+    type ServerEntry = {
+      fetch(request: Request): Response | Promise<Response>
+    }
+    ```
+
+    要在 Node.js 上运行它，把 `dist/client` 作为静态资源提供，并把其他所有请求转发给服务器入口的 `fetch` handler。`srvx` 是一种实现方式：
+
+    ```sh
+    npm install srvx
+    ```
+
+    ```json
+        "build": "rsbuild build",
+        "start": "srvx --prod -s ../client dist/server/index.js"
+    ```
+
+    Express 或任何其他自定义 Node.js 服务器也可以，只要它能提供客户端资源、并对动态请求调用服务器入口的 `fetch` handler。
+
+    如果你的服务器入口输出为 `dist/server/server.js`，请用那个路径而不是 `dist/server/index.js`。
+  </Tab>
+</Tabs>
+
+然后你可以运行下面的命令构建应用：
+
+```sh
+npm run build
+```
+
+运行下面的命令启动应用：
+
+```sh
+npm run start
+```
+
+### Bun
+
+<Callout type="warn" title="重要">
+  目前，Bun 专属的部署指南只适用于 React 19。如果你在使用 React 18，请参考上面的 [Node.js](#nodejs--docker) 部署指南。
+</Callout>
+
+确保 `package.json` 中你的 `react` 和 `react-dom` 包版本是 19.0.0 或更高。如果不是，运行下面的命令升级：
+
+```sh
+bun install react@19 react-dom@19
+```
+
+对于 Vite 构建，按照上面的 [`Nitro`](#nitro) 部署说明操作。
+根据你调用构建的方式，你可能需要在 Nitro 配置中设置 `'bun'` preset：
+
+```ts
+// vite.config.ts
+import { tanstackStart } from '@tanstack/react-start/plugin/vite'
+import { defineConfig } from 'vite'
+import { nitro } from 'nitro/vite'
+import viteReact from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [tanstackStart(), nitro({ preset: 'bun' }), viteReact()],
+})
+```
+
+#### 用 Bun 搭建生产服务器
+
+或者，你可以用自定义服务器实现，利用 Bun 的原生 API。
+
+我们提供了一个参考实现，展示构建生产级 Bun 服务器的一种方法。这个示例使用 Bun 原生函数以获得最佳性能，并包含智能资源预加载和内存管理等特性。
+
+**这是一个起点——你可以按需调整，或为你的用例简化它。**
+
+**这个示例演示了什么：**
+
+- 用 Bun 的原生文件处理提供静态资源
+- 混合加载策略（预加载小文件，按需提供大文件）
+- ETag 支持和 Gzip 压缩等可选特性
+- 生产级的缓存头
+
+**快速设置：**
+
+1. 把示例仓库中的 [`server.ts`](https://github.com/tanstack/router/blob/main/examples/react/start-bun/server.ts) 文件复制到你的项目根目录（或把它作为你实现灵感的来源）
+
+2. 构建你的应用：
+
+   ```sh
+   bun run build
+   ```
+
+3. 启动服务器：
+
+   ```sh
+   bun run server.ts
+   ```
+
+**配置（可选）：**
+
+参考服务器实现包含几个通过环境变量控制的可选配置项。你可以原样使用它们、修改它们，或移除不需要的特性：
+
+```sh
+# Basic usage - just works out of the box
+bun run server.ts
+
+# Common configurations
+PORT=8080 bun run server.ts  # Custom port
+ASSET_PRELOAD_VERBOSE_LOGGING=true bun run server.ts  # See what's happening
+```
+
+**可用的环境变量：**
+
+| 变量 | 说明 | 默认值 |
+| --- | --- | --- |
+| `PORT` | 服务器端口 | `3000` |
+| `ASSET_PRELOAD_MAX_SIZE` | 预加载进内存的最大文件大小（字节） | `5242880`（5MB） |
+| `ASSET_PRELOAD_INCLUDE_PATTERNS` | 逗号分隔的包含文件 glob 模式 | 所有文件 |
+| `ASSET_PRELOAD_EXCLUDE_PATTERNS` | 逗号分隔的排除文件 glob 模式 | 无 |
+| `ASSET_PRELOAD_VERBOSE_LOGGING` | 启用详细日志 | `false` |
+| `ASSET_PRELOAD_ENABLE_ETAG` | 启用 ETag 生成 | `true` |
+| `ASSET_PRELOAD_ENABLE_GZIP` | 启用 Gzip 压缩 | `true` |
+| `ASSET_PRELOAD_GZIP_MIN_SIZE` | Gzip 的最小文件大小（字节） | `1024`（1KB） |
+| `ASSET_PRELOAD_GZIP_MIME_TYPES` | 可参与 Gzip 的 MIME 类型 | `text/,application/javascript,application/json,application/xml,image/svg+xml` |
+
+#### 高级配置示例
+
+```sh
+# Optimize for minimal memory usage
+ASSET_PRELOAD_MAX_SIZE=1048576 bun run server.ts
+
+# Preload only critical assets
+ASSET_PRELOAD_INCLUDE_PATTERNS="*.js,*.css" \
+ASSET_PRELOAD_EXCLUDE_PATTERNS="*.map,vendor-*" \
+bun run server.ts
+
+# Disable optional features
+ASSET_PRELOAD_ENABLE_ETAG=false \
+ASSET_PRELOAD_ENABLE_GZIP=false \
+bun run server.ts
+
+# Custom Gzip configuration
+ASSET_PRELOAD_GZIP_MIN_SIZE=2048 \
+ASSET_PRELOAD_GZIP_MIME_TYPES="text/,application/javascript,application/json" \
+bun run server.ts
+```
+
+**示例输出：**
+
+```txt
+📦 Loading static assets from ./dist/client...
+   Max preload size: 5.00 MB
+
+📁 Preloaded into memory:
+   /assets/index-a1b2c3d4.js           45.23 kB │ gzip:  15.83 kB
+   /assets/index-e5f6g7h8.css           12.45 kB │ gzip:   4.36 kB
+
+💾 Served on-demand:
+   /assets/vendor-i9j0k1l2.js          245.67 kB │ gzip:  86.98 kB
+
+✅ Preloaded 2 files (57.68 KB) into memory
+🚀 Server running at http://localhost:3000
+```
+
+完整可运行的示例请看本仓库的 [TanStack Start + Bun example](https://github.com/TanStack/router/tree/main/examples/react/start-bun)。
+
+### Appwrite Sites
+
+部署到 [Appwrite Sites](https://appwrite.io/products/sites) 时，你需要完成几个步骤：
+
+1. **创建一个 TanStack Start 应用**（或使用现有的）
+
+```bash
+npx @tanstack/cli@latest create
+```
+
+2. **把你的项目推送到 GitHub 仓库**
+
+创建一个 [GitHub 仓库](https://github.com/new)并推送你的代码。
+
+3. **创建一个 Appwrite 项目**
+
+前往 [Appwrite Cloud](https://cloud.appwrite.io) 注册（如果还没注册），然后创建你的第一个项目。
+
+4. **部署你的站点**
+
+在你的 Appwrite 项目中，从侧边栏进入 **Sites** 页面。点击 **Create site**，选择 **Connect a repository**，连接你的 GitHub 账户并选择你的仓库。
+
+1. 选择**生产分支**和**根目录**
+2. 确认 **TanStack Start** 被选为框架
+3. 确认构建设置：
+   - **安装命令：** `npm install`
+   - **构建命令：** `npm run build`
+   - **输出目录：** `./dist`（如果你使用 Nitro v2 或 v3，应该是 `./.output`）
+
+4. 添加任何必需的**环境变量**
+5. 点击 **Deploy**
+
+部署成功后，点击 **Visit site** 按钮查看你部署的应用。

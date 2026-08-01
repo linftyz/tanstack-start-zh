@@ -1,8 +1,59 @@
 ---
-title: My Page
-description: Hello World
+title: TanStack Start 中文文档
+description: TanStack Start 官方文档的中文翻译版，附有译者注与术语注解，帮助中文开发者系统学习全栈 React 框架。
 ---
 
-# Overview
+# TanStack Start 中文文档
 
-This is my first document.
+本网站是 [TanStack Start](https://tanstack.com/start/latest) 官方文档的中文翻译版，由社区译者逐篇翻译整理，目标是让不习惯阅读英文文档的中文开发者也能系统、准确地学习这个全栈 React 框架。
+
+## 什么是 TanStack Start？
+
+TanStack Start 是一个建立在 **TanStack Router** 之上的全栈 React 框架，提供了整页 SSR（服务端渲染）、流式传输、服务器函数（Server Functions）、客户端/服务端分离构建等能力，并支持 [Vite](https://vite.dev/) 与 [Rsbuild](https://rsbuild.dev/)，可以部署到你想要的任何托管平台或运行时。
+
+<Callout type="info" title="译者注：学习路径建议">
+  TanStack Start 的底层路由完全依赖 TanStack Router。如果你对路由、加载器（Loader）、搜索参数（Search Params）等概念还不熟悉，建议先阅读「[路由](./server-execution/routing)」一章，再逐步深入服务器函数与渲染相关章节。
+</Callout>
+
+## 内容导航
+
+<Cards>
+  <Card href="./getting-started/overview" title="快速开始">
+    框架总览、安装方式、从零搭建项目，以及与其他框架（Next.js 等）的对比与迁移指南。
+  </Card>
+  <Card href="./server-execution/routing" title="服务器与执行">
+    路由、执行模型、服务器函数（Server Functions）、中间件（Middleware）、服务器路由等核心概念。
+  </Card>
+  <Card href="./rendering/hydration-errors" title="渲染">
+    水合（Hydration）、SSR 策略、静态预渲染（SSG）、增量静态再生成（ISR）、SPA 模式等渲染方式。
+  </Card>
+  <Card href="./deployment/hosting" title="部署与运维">
+    部署到各托管平台的指南与生产环境的可观测性（Observability）实践。
+  </Card>
+  <Card href="./auth-data/authentication-overview" title="认证与数据">
+    认证方案概述、服务端认证原语、数据库接入实践。
+  </Card>
+  <Card href="./styling-metadata/css-styling" title="样式与元数据">
+    CSS 方案、Tailwind CSS 集成、Markdown 渲染、SEO 与生成式引擎优化（GEO）。
+  </Card>
+</Cards>
+
+## 阅读约定
+
+- **专业术语**：首次出现时以「中文（English）」形式标注英文原文，后续直接使用中文。
+- **译者注**：以「译者注」高亮卡片形式出现，补充背景知识、易混淆概念辨析或与其他框架的对比。
+- **代码示例**：一律保持官方英文原文，不做翻译，避免干扰你的阅读与实际使用。
+
+## 翻译说明
+
+- **翻译方式**：由 **DeepSeek V4 Flash** 模型辅助翻译，并经人工逐篇校对，力求符合中文母语者的阅读习惯。
+- **源文档版本**：基于 [TanStack Start 官方文档](https://tanstack.com/start/latest)（React 版）快照，对应 commit `2cb221c`（2026-08-01）。
+- **翻译时间**：2026 年 8 月。
+
+<Callout type="warn" title="关于版本">
+  本项目基于上述固定 commit 的官方文档翻译整理。TanStack Start 目前处于 **Release Candidate（RC）** 阶段，官方文档会持续更新，本翻译不会自动同步——如需升级，请对照源文档版本差异后更新。官方英文文档始终是最终依据。
+</Callout>
+
+<Callout type="info" title="版权与许可">
+  本网站是 [TanStack Start 官方文档](https://tanstack.com/start/latest) 的中文翻译版。原文基于 **MIT 许可**发布，版权归 TanStack 所有；本翻译同样以 MIT 许可对外提供。商标及其各自所有者所有，本站在不产生关联或背书关系的前提下提及第三方品牌。
+</Callout>

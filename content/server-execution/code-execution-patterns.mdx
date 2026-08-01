@@ -1,0 +1,145 @@
+---
+title: 代码执行模式
+---
+
+本指南介绍如何在 TanStack Start 应用中控制代码的运行位置——仅服务端、仅客户端，或同构（两种环境都运行）。基础概念请先看[执行模型](./execution-model)。
+
+## 快速上手
+
+在 TanStack Start 应用中设置执行边界：
+
+```tsx
+import {
+  createServerFn,
+  createServerOnlyFn,
+  createClientOnlyFn,
+  createIsomorphicFn,
+} from '@tanstack/react-start'
+
+// Server function (RPC call)
+const getUsers = createServerFn().handler(async () => {
+  return await db.users.findMany()
+})
+
+// Server-only utility (crashes on client)
+const getSecret = createServerOnlyFn(() => process.env.API_SECRET)
+
+// Client-only utility (crashes on server)
+const saveToStorage = createClientOnlyFn((data: any) => {
+  localStorage.setItem('data', JSON.stringify(data))
+})
+
+// Different implementations per environment
+const logger = createIsomorphicFn()
+  .server((msg) => console.log(`[SERVER]: ${msg}`))
+  .client((msg) => console.log(`[CLIENT]: ${msg}`))
+```
+
+## 实现模式
+
+### 渐进增强
+
+```tsx
+// Component works without JS, enhanced with JS
+function SearchForm() {
+  const [query, setQuery] = useState('')
+
+  return (
+    <form action="/search" method="get">
+      <input
+        name="q"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+      />
+      <ClientOnly fallback={<button type="submit">Search</button>}>
+        <SearchButton onSearch={() => search(query)} />
+      </ClientOnly>
+    </form>
+  )
+}
+```
+
+### 环境感知的存储
+
+```tsx
+const storage = createIsomorphicFn()
+  .server((key: string) => {
+    // Server: File-based cache
+    const fs = require('node:fs')
+    return JSON.parse(fs.readFileSync('.cache', 'utf-8'))[key]
+  })
+  .client((key: string) => {
+    // Client: localStorage
+    return JSON.parse(localStorage.getItem(key) || 'null')
+  })
+```
+
+## 常见问题
+
+### 环境变量泄露
+
+```tsx
+// ❌ Exposes to client bundle
+const apiKey = process.env.SECRET_KEY
+
+// ✅ Server-only access
+const apiKey = createServerOnlyFn(() => process.env.SECRET_KEY)
+```
+
+### 错误的加载器假设
+
+```tsx
+// ❌ Assuming loader is server-only
+export const Route = createFileRoute('/users')({
+  loader: () => {
+    // This runs on BOTH server and client!
+    const secret = process.env.SECRET // Exposed to client
+    return fetch(`/api/users?key=${secret}`)
+  },
+})
+
+// ✅ Use server function for server-only operations
+const getUsersSecurely = createServerFn().handler(() => {
+  const secret = process.env.SECRET // Server-only
+  return fetch(`/api/users?key=${secret}`)
+})
+
+export const Route = createFileRoute('/users')({
+  loader: () => getUsersSecurely(), // Isomorphic call to server function
+})
+```
+
+### 水合不一致
+
+```tsx
+// ❌ Different content server vs client
+function CurrentTime() {
+  return <div>{new Date().toLocaleString()}</div>
+}
+
+// ✅ Consistent rendering
+function CurrentTime() {
+  const [time, setTime] = useState<string>()
+
+  useEffect(() => {
+    setTime(new Date().toLocaleString())
+  }, [])
+
+  return <div>{time || 'Loading...'}</div>
+}
+```
+
+## 生产检查清单
+
+- [ ] **打包产物分析**：验证仅服务端代码没有进入客户端打包产物
+- [ ] **环境变量**：确保密钥使用 `createServerOnlyFn()` 或 `createServerFn()`
+- [ ] **加载器逻辑**：记住加载器是同构的，而不是仅服务端的
+- [ ] **ClientOnly 兜底**：提供合适的兜底内容，避免布局抖动（layout shift）
+- [ ] **错误边界**：优雅地处理服务端/客户端执行错误
+
+## 相关资源
+
+- [执行模型](./execution-model)——核心概念与架构模式
+- [服务器函数](./server-functions)——服务器函数模式的深入讲解
+- [环境变量](./environment-variables)——环境变量的安全处理
+- [中间件](./middleware)——服务器函数中间件模式

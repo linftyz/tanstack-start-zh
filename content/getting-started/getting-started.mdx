@@ -1,0 +1,93 @@
+---
+title: 快速上手
+---
+
+## 创建一个新项目
+
+### 使用 TanStack Builder
+
+开始使用 TanStack Start 的最佳方式是 [TanStack Builder](https://tanstack.com/builder)。它是以 AI 优先的初始化流程，能让你以最快速度得到一个可运行的项目。
+
+### 使用 CLI
+
+如果你更愿意在本地初始化，或者想要一条备选路径，可以使用 TanStack CLI：
+
+```bash
+npx @tanstack/cli@latest create
+```
+
+按提示选择你的包管理器以及可选的附加功能，比如 Tailwind CSS 和 ESLint。
+
+### 从示例开始
+
+如果你更愿意从一份可运行的代码开始，可以克隆一个官方示例。
+
+以 [Basic](https://github.com/TanStack/router/tree/main/examples/react/start-basic) 示例为例：
+
+```bash
+npx gitpick TanStack/router/tree/main/examples/react/start-basic start-basic
+cd start-basic
+npm install
+npm run dev
+```
+
+想用其他示例，把下面的 `start-basic` 换成对应的 slug 即可。
+
+#### 示例列表
+
+- [Basic](https://github.com/TanStack/router/tree/main/examples/react/start-basic)（`start-basic`）
+- [Basic + Rsbuild](https://github.com/TanStack/router/tree/main/examples/react/start-basic-rsbuild)（`start-basic-rsbuild`）
+- [Basic + Auth](https://github.com/TanStack/router/tree/main/examples/react/start-basic-auth)（`start-basic-auth`）
+- [Counter](https://github.com/TanStack/router/tree/main/examples/react/start-counter)（`start-counter`）
+- [Basic + React Query](https://github.com/TanStack/router/tree/main/examples/react/start-basic-react-query)（`start-basic-react-query`）
+- [Clerk Auth](https://github.com/TanStack/router/tree/main/examples/react/start-clerk-basic)（`start-clerk-basic`）
+- [Convex + Trellaux](https://github.com/TanStack/router/tree/main/examples/react/start-convex-trellaux)（`start-convex-trellaux`）
+- [Supabase](https://github.com/TanStack/router/tree/main/examples/react/start-supabase-basic)（`start-supabase-basic`）
+- [Trellaux](https://github.com/TanStack/router/tree/main/examples/react/start-trellaux)（`start-trellaux`）
+- [WorkOS](https://github.com/TanStack/router/tree/main/examples/react/start-workos)（`start-workos`）
+- [Material UI](https://github.com/TanStack/router/tree/main/examples/react/start-material-ui)（`start-material-ui`）
+
+每个示例页面还带有 StackBlitz 在线预览，方便你克隆前先看看效果。
+
+手动克隆其他示例时，把下面的 `EXAMPLE_SLUG` 换成你要用的 slug：
+
+```bash
+npx gitpick TanStack/router/tree/main/examples/react/EXAMPLE_SLUG my-new-project
+cd my-new-project
+npm install
+npm run dev
+```
+
+如果想快速克隆并部署，可以使用示例页面上的 **Deploy to Netlify** 按钮。
+
+### 从零搭建
+
+如果你想手动把所有东西组装起来，可以跟着[从零搭建项目](./build-from-scratch)来走。
+
+## 从其他框架迁移现有项目
+
+- 如果你想先从头学习 Start，请使用上面的「新建项目」方式。
+- 迁移到你的具体框架的迁移指南：
+  - [Next.js](./migrate-from-next-js)
+  - Remix 2 / React Router 7「Framework Mode」（即将推出！）
+
+## 下一步
+
+创建、克隆或部署好项目之后，继续阅读[路由](../server-execution/routing)指南。
+
+## 其他 Router 示例
+
+如果你需要与 Start 无关、专注于 Router 的示例，这些是很有用的参考：
+
+- [Quickstart (file-based)](https://github.com/TanStack/router/tree/main/examples/react/quickstart-file-based)
+- [Basic (file-based)](https://github.com/TanStack/router/tree/main/examples/react/basic-file-based)
+- [Kitchen Sink (file-based)](https://github.com/TanStack/router/tree/main/examples/react/kitchen-sink-file-based)
+- [Kitchen Sink + React Query (file-based)](https://github.com/TanStack/router/tree/main/examples/react/kitchen-sink-react-query-file-based)
+- [Location Masking](https://github.com/TanStack/router/tree/main/examples/react/location-masking)
+- [Authenticated Routes](https://github.com/TanStack/router/tree/main/examples/react/authenticated-routes)
+- [Scroll Restoration](https://github.com/TanStack/router/tree/main/examples/react/scroll-restoration)
+- [Deferred Data](https://github.com/TanStack/router/tree/main/examples/react/deferred-data)
+- [Navigation Blocking](https://github.com/TanStack/router/tree/main/examples/react/navigation-blocking)
+- [View Transitions](https://github.com/TanStack/router/tree/main/examples/react/view-transitions)
+- [With tRPC](https://github.com/TanStack/router/tree/main/examples/react/with-trpc)
+- [With tRPC + React Query](https://github.com/TanStack/router/tree/main/examples/react/with-trpc-react-query)
