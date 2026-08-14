@@ -4,7 +4,7 @@ title: 环境函数（Environment Functions）
 
 ## 什么是环境函数？
 
-环境函数（Environment Functions）是用来根据运行时环境——代码运行在客户端还是服务端——定义和控制函数执行的工具函数。这些工具能确保环境专属的逻辑被安全、有意识地执行，防止运行时错误，并提高全栈或同构应用的可维护性。
+环境函数（Environment Functions）根据运行时环境——代码跑在客户端还是服务端——决定函数的行为。它保证环境专属的逻辑只在安全、符合预期的情况下执行，从而避免运行时错误，也让全栈或同构应用更容易维护。
 
 Start 提供三个核心环境函数：
 
@@ -120,4 +120,4 @@ foo() // ✅ On client: returns "bar"
 
 使用 `createIsomorphicFn()` 创建的函数会被 tree-shake。`.client()` 内的所有代码都不会包含在服务端打包产物中，反之亦然。
 
-在服务端，用 `createClientOnlyFn()` 创建的函数会被替换成一个在服务端抛 `Error` 的函数。`createServerOnlyFn` 函数在客户端的情况与之相反。
+在服务端，用 `createClientOnlyFn()` 创建的函数会被替换成一个在服务端抛 `Error` 的函数。`createServerOnlyFn` 创建的函数在客户端也会被替换成抛 `Error` 的函数。

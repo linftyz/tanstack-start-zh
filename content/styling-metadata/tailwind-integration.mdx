@@ -10,7 +10,7 @@ _想在 TanStack Start 项目中使用 Tailwind CSS？_
 
 ## Tailwind CSS 版本 4（最新）
 
-Tailwind CSS 的最新版本是 4。它的配置方式与 Tailwind CSS 3 有很大不同。在 TanStack Start 项目中用 Vite 或 Rsbuild 设置 Tailwind CSS 4 **更简单，也是推荐的**做法。
+Tailwind CSS 的最新版本是 4。它的配置方式与 Tailwind CSS 3 有很大不同。在 TanStack Start 项目中用 Vite 或 Rsbuild 设置 Tailwind CSS 4 **更简单，也更推荐**。
 
 <Callout type="info" title="译者注：v4 与 v3 的关键区别">
   Tailwind v4 不再需要 `tailwind.config.js` 和 `postcss.config.js` 这类配置文件，而是改用 CSS 优先（CSS-first）的配置：直接在你的 CSS 文件里用 `@import 'tailwindcss'` 引入，`source('../')` 告诉它扫描哪些目录下的类名。类名扫描规则、主题变量等都通过 CSS 原生语法配置。
@@ -180,7 +180,7 @@ export default {
 
 ### 把 Tailwind 指令添加到你的 CSS 文件
 
-为 Tailwind 的每一层把 `@tailwind` 指令添加到你的 `src/styles/app.css` 文件。
+把每一层的 `@tailwind` 指令都添加到你的 `src/styles/app.css` 文件。
 
 ```css
 /* src/styles/app.css */

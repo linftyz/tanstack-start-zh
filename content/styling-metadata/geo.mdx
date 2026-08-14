@@ -10,7 +10,7 @@ title: 生成式引擎优化（GEO）
 
 **生成式引擎优化（Generative Engine Optimization，GEO）** 是组织你的内容和数据，让 AI 系统——比如 ChatGPT、Claude、Perplexity 和其他大语言模型驱动的工具——能够准确理解、引用和推荐你内容的实践。
 
-传统 SEO 关注在搜索引擎结果页面中排名，而 GEO 关注在 AI 生成的回答中被准确呈现。随着越来越多用户通过 AI 助手而非传统搜索获取信息，这正变得越来越重要。
+传统 SEO 关心的是在搜索结果页里排名，GEO 关心的则是能否被 AI 生成的回答准确引用。随着越来越多用户通过 AI 助手而非传统搜索获取信息，这正变得越来越重要。
 
 <Callout type="info" title="译者注：SEO 与 GEO 的关系">
   GEO 可以理解为「针对大模型友好的 SEO」。传统 SEO 面向搜索引擎爬虫（追求排名），GEO 面向大语言模型的训练与检索系统（追求被准确引用）。两者并不冲突——清晰的结构、权威的内容和良好的元数据对两者都有利。做好 SEO 的网站，在 GEO 上通常也不会太差。
@@ -207,7 +207,7 @@ export const Route = createFileRoute('/faq')({
 
 ## 机器可读端点
 
-创建 AI 系统和开发者可以直接消费的 API 端点：
+创建 AI 系统和开发者都能直接调用的 API 端点：
 
 ```ts
 // src/routes/api/products.ts
@@ -248,7 +248,7 @@ export const Route = createFileRoute('/api/products')({
 
 ### 清晰、陈述事实的语句
 
-AI 系统会提取事实性主张。让你的关键信息显式化：
+AI 系统会提取事实性论断，所以关键信息要写得清楚明白。
 
 ```tsx
 // Good: Clear, extractable facts

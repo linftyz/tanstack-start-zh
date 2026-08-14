@@ -6,7 +6,7 @@ title: 从 Next.js 迁移
 
 ## 分步指南（基础篇）
 
-这份分步指南概述了如何将你的 Next.js App Router 项目迁移到 TanStack Start。目标是帮助你理解迁移过程中的基本步骤，以便你能根据自己项目的具体需求进行调整。
+这份指南一步步讲解如何把 Next.js App Router 项目迁到 TanStack Start。先帮你理清迁移的基本步骤，你再按自己项目的具体需求灵活调整即可。
 
 ### 前置条件
 
@@ -161,7 +161,7 @@ export default {
 ### 4. 改造根布局
 
 <Callout type="info" title="注意">
-  TanStack Start 采用与 Remix 类似的路由方式，并做了一些调整以通过令牌（tokens）支持嵌套结构和特殊特性。更多内容请看[路由概念](https://tanstack.com/router/latest/docs/framework/react/routing/routing-concepts)指南。
+  TanStack Start 采用与 Remix 类似的路由方式，并通过令牌（tokens）做了一些调整，以支持嵌套结构和特殊特性。更多内容请看[路由概念](https://tanstack.com/router/latest/docs/framework/react/routing/routing-concepts)指南。
 </Callout>
 
 不要用 `layout.tsx`，改为在 `src/app` 目录下创建一个名为 `__root.tsx` 的文件。这个文件将作为应用的根布局。

@@ -6,9 +6,9 @@ title: 早期提示（Early Hints）
   早期提示（Early Hints）是实验性功能，将来可能发生变化。
 </Callout>
 
-HTTP `103 Early Hints` 让你的服务器在最终 HTML 响应准备好之前，提前告诉浏览器哪些是重要资源。TanStack Start 可以收集路由资源（route assets）和路由 `head().links`，然后调用你的服务器入口点，让你的运行时可以发送 `103` 响应。
+HTTP `103 Early Hints` 让你的服务器在最终 HTML 响应准备好之前，告诉浏览器哪些是重要资源。TanStack Start 可以收集路由资源（route assets）和路由 `head().links`，然后调用你的服务器入口点，让你的运行时可以发送 `103` 响应。
 
-Start 不会自动发送早期提示。每个部署平台暴露的写入信息性响应（informational response）的 API 都不同，所以由你的服务器入口点决定如何发送它们。
+Start 不会自动发送早期提示。各部署平台用于写入信息性响应（informational response）的 API 各不相同，所以由你的服务器入口点决定如何发送它们。
 
 ## 选择如何发送提示
 
@@ -95,7 +95,7 @@ export const Route = createFileRoute('/posts/$postId')({
 
 当 `router.load()` 产生重定向时，`dynamic` 阶段会被跳过。
 
-路由 `head().links` 中 `rel: 'stylesheet'` 的条目会为了早期提示被转换成 `rel=preload; as=style`。这包括你用 `?url` 导入并从路由 `head()` 返回的样式表。CSS 导入模式如何影响 Start 发现样式表的时机，见[CSS 样式](../styling-metadata/css-styling)。
+路由 `head().links` 中 `rel: 'stylesheet'` 的条目会被转换成 `rel=preload; as=style`，用于早期提示。这包括你用 `?url` 导入并从路由 `head()` 返回的样式表。CSS 导入模式如何影响 Start 发现样式表的时机，见[CSS 样式](../styling-metadata/css-styling)。
 
 ## 用响应 Link 头作为兜底
 
@@ -108,7 +108,7 @@ export const Route = createFileRoute('/posts/$postId')({
 - 你的运行时无法写 `103` 响应。
 - 你的 CDN 能从响应 `Link` 头生成早期提示。
 
-Start 不会自动添加响应 `Link` 头。它无法知道那些头是只被浏览器用于当前响应、被共享缓存存储，还是稍后作为 CDN 生成的早期提示被重放。
+Start 不会自动添加响应 `Link` 头。它不清楚这些头是只供浏览器在当前响应中使用、会被共享缓存存下，还是会稍后作为 CDN 生成的早期提示再发出来。
 
 这个示例把所有收集到的静态和动态链接附加到非重定向的 HTML 响应上：
 
@@ -144,7 +144,7 @@ export default createServerEntry({
 - 从 cookie、请求头、查询字符串、A/B 测试或用户数据派生，除非缓存 key 也基于同样的输入变化。
 - 在你的应用授权请求之前重放不安全。
 
-Cloudflare 记录了几个重要注意事项：它的早期提示缓存忽略查询字符串，它可以在到达你的源站或 Worker 之前发出缓存的提示，并且它只从选定的最终响应状态码和 `Link` 关系生成提示。
+Cloudflare 文档里提到了几个重要注意事项：它的早期提示缓存忽略查询字符串，它可以在到达你的源站或 Worker 之前发出缓存的提示，并且它只从选定的最终响应状态码和 `Link` 关系生成提示。
 
 因为这些缓存语义，只有当每个发出的静态或动态链接对请求 URI 都是公开且缓存稳定时，才使用响应 `Link` 头。用 `responseLinkHeader.filter` 移除对你的缓存边界不安全的链接。
 

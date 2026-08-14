@@ -6,7 +6,7 @@ title: 执行模型
 
 ## 核心原则：默认同构（Isomorphic）
 
-**TanStack Start 中所有代码默认都是同构的**——除非显式约束，否则它们会运行，并同时被包含在服务端和客户端打包产物中。
+**TanStack Start 中所有代码默认都是同构的**——除非你显式加以限制，否则它们既会运行，也会同时进入服务端和客户端两套打包产物。
 
 ```tsx
 // ✅ This runs on BOTH server and client
@@ -139,7 +139,7 @@ const getDeviceInfo = createIsomorphicFn()
 
 ### 渐进增强
 
-构建在无 JavaScript 时也能工作的组件，再用客户端功能增强体验：
+先让组件在没有 JavaScript 时也能工作，再通过客户端功能增强体验：
 
 ```tsx
 function SearchForm() {
@@ -200,7 +200,7 @@ const secret = getSecret() // ❌ Throws error
 在模块作用域读取 `process.env` 有**两个**错误，而不只是一个：
 
 1. **安全**：值可能被内联进客户端打包产物。
-2. **运行时正确性**：在 Cloudflare Workers 和其他边缘 SSR 运行时中，环境变量是**按请求**注入的。模块作用域的代码在模块加载时就执行了，此时环境变量还不存在，因此读取结果即使是服务端也是 `undefined`。
+2. **运行时正确性**：在 Cloudflare Workers 和其他边缘 SSR 运行时中，环境变量是**按请求**注入的。模块作用域的代码在模块加载时就执行了，这时环境变量还没注入，所以即使在服务端，读到的也是 `undefined`。
 
 ```tsx
 // ❌ Leaks to client AND is undefined under Worker SSR
@@ -373,4 +373,4 @@ function ErrorBoundary({ children }: { children: React.ReactNode }) {
 }
 ```
 
-理解 TanStack Start 的执行模型，对构建安全、高性能、易维护的应用至关重要。「默认同构」的方式带来了灵活性，而执行控制 API 则在需要时给你精确的控制力。
+理解 TanStack Start 的执行模型，对构建安全、高性能、易维护的应用至关重要。默认同构给了你灵活性，执行控制 API 则在需要时给你精确的控制。

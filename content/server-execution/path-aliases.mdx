@@ -4,7 +4,7 @@ title: 路径别名（Path Aliases）
 
 import { Tabs, Tab } from 'fumadocs-ui/components/tabs'
 
-路径别名（Path Aliases）是 TypeScript 的一个实用特性，允许你为项目中相隔较远的路径定义一个快捷方式。它可以帮助你避免代码里冗长的相对导入，也让重构项目结构更容易。
+路径别名（Path Aliases）是 TypeScript 的实用特性，可以给项目中相隔较远的路径定义一个快捷写法。它可以帮助你避免代码里冗长的相对导入，也让重构项目结构更容易。
 
 默认情况下，TanStack Start 不自带路径别名。但你可以很容易地在项目根目录的 `tsconfig.json` 中添加以下配置来启用它：
 
@@ -67,7 +67,7 @@ import { Tabs, Tab } from 'fumadocs-ui/components/tabs'
     ```
   </Tab>
   <Tab value="Rsbuild">
-    Rsbuild 默认会读取 `tsconfig.json` 中的 `paths` 字段。当你的别名位于根目录 `tsconfig.json` 时，无需额外配置。
+    Rsbuild 默认会读取 `tsconfig.json` 中的 `paths` 字段。如果你的别名定义在根目录的 `tsconfig.json` 里，就无需额外配置。
 
     如果你使用自定义 tsconfig 文件，可以通过 `source.tsconfigPath` 告诉 Rsbuild 它的位置：
 

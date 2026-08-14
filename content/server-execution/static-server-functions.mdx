@@ -8,7 +8,7 @@ title: 静态服务器函数（Static Server Functions）
 
 ## 什么是静态服务器函数？
 
-静态服务器函数（Static Server Functions）是在构建时执行、并在使用预渲染/静态生成时缓存为静态资源的服务器函数。通过给 `createServerFn` 应用 `staticFunctionMiddleware` 中间件，可以把它设置为「static」模式：
+静态服务器函数（Static Server Functions）是在构建时执行、并在使用预渲染/静态生成时缓存为静态资源的服务器函数。给 `createServerFn` 加上 `staticFunctionMiddleware` 中间件，就能把它设为「static」模式：
 
 ```tsx
 import { createServerFn } from '@tanstack/react-start'

@@ -359,7 +359,7 @@ export const Route = createFileRoute('/posts/$postId')({
 })
 ```
 
-当缓存 key 需要超出路由参数时，使用 `loaderDeps`：
+当缓存 key 需要结合路由参数以外的信息时，用 `loaderDeps`：
 
 ```tsx
 export const Route = createFileRoute('/posts/$postId')({
@@ -730,7 +730,7 @@ function DashboardPage() {
 
 不 `await` 服务器组件的 Promise，直接返回它们。客户端用 `React.use()` 配合 `Suspense`，让每个组件在解析完成后渲染。
 
-**什么时候用：** 组件的数据延迟不同，希望更快的结果先渲染，而不是被最慢的查询卡住。避免等待最慢的查询。
+**什么时候用：** 组件的数据延迟不同，想让快的先渲染，别被最慢的查询拖住。
 
 ```tsx
 import { Suspense, use } from 'react'
@@ -1066,7 +1066,7 @@ TanStack Start 发送一个带这些占位符的 React Flight 流。在客户端
 
 ## 当前状态
 
-服务器组件在 TanStack Start 中仍是实验性的，并且会一直保持到 v1 早期。
+服务器组件在 TanStack Start 中仍是实验性的，在 v1 早期之前都会保持实验性状态。
 
 **序列化：** 使用 React 原生的 Flight 协议。TanStack Start 的自定义序列化还不能用于服务器组件。基本类型、Date 和 React 元素可用。自定义序列化会在未来的版本中提供。
 

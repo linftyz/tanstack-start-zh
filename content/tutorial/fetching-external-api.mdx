@@ -34,7 +34,7 @@ cd movie-discovery
 
 脚本运行时，会问你几个设置问题。你可以选择适合你的选项，也可以直接按回车接受默认值。
 
-可选地，你可以传入 `--add-on` 标志，获得 Shadcn、Clerk、Convex、TanStack Query 等选项。
+想加更多功能，可以传 `--add-on` 标志，还能选择 Shadcn、Clerk、Convex、TanStack Query 等选项。
 
 设置完成后，安装依赖并启动开发服务器：
 
@@ -162,7 +162,7 @@ _这里发生了什么：_
 - `createServerFn()` 创建了一个仅在服务器上运行的函数，确保我们的 `TMDB_AUTH_TOKEN` 环境变量永远不会暴露给客户端。服务器函数向 TMDB API 发起带认证的请求，并返回解析后的 JSON 响应。
 - 当用户访问 /fetch-movies 时，路由加载器在服务器上运行，在页面渲染之前调用我们的服务器函数
 - 错误处理确保组件始终收到有效的数据结构——要么是电影列表，要么是一个空数组加错误信息
-- 这种模式开箱即用地提供了服务端渲染、自动类型安全和安全地处理 API 凭据的能力。
+- 这种模式开箱即用地带来服务端渲染和自动类型安全，API 凭据也能安全保管、不会暴露。
 
 <Callout type="info" title="译者注：为什么用服务器函数而不是直接在 loader 里 fetch？">
   关键原因是**保护 API 凭据**：`TMDB_AUTH_TOKEN` 是仅服务端的环境变量。如果直接在路由的 `loader` 里 fetch（加载器是同构的，会同时打进客户端和服务端包），令牌可能被编译进客户端打包产物。把请求包进 `createServerFn()`，客户端拿到的只是一个 RPC 桩，真实的网络请求只发生在服务器上。这就是「服务器函数是 API 凭据的安全边界」的典型例子。
@@ -296,7 +296,7 @@ sequenceDiagram
     note over L,V: Loader validates response.ok,\nreturns data or error for initial render
 ```
 
-让我们拆解应用的不同部分是如何协同工作的：
+下面拆解一下应用的各部分是怎么协同工作的：
 
 1. 路由加载器：当用户访问 `/fetch-movies` 时，加载器函数在服务器上运行
 2. API 调用：加载器调用 `fetchPopularMovies()`，它向 TMDB 发起 HTTP 请求
@@ -314,4 +314,4 @@ sequenceDiagram
 
 你已经成功构建了一个用 TanStack Start 集成外部 API 的电影发现应用。本教程演示了如何用路由加载器做服务端数据获取，以及如何用外部数据构建 UI 组件。
 
-虽然在 TanStack Start 中于构建时获取数据非常适合博客文章或产品页面这类静态内容，但它并不适合交互式应用。如果你需要实时更新、缓存或无限滚动等功能，你应该在客户端使用 [TanStack Query](https://tanstack.com/query/latest)。TanStack Query 让处理动态数据变得简单，内置缓存、后台更新和流畅的用户交互。用 TanStack Start 处理静态内容、用 TanStack Query 处理交互特性，你既能获得快速的页面加载，又能拥有用户期望的所有现代功能。
+在 TanStack Start 中，构建时获取数据很适合博客文章、产品页面这类静态内容，但交互式应用就不适合了。如果你需要实时更新、缓存或无限滚动等功能，你应该在客户端使用 [TanStack Query](https://tanstack.com/query/latest)。TanStack Query 让处理动态数据变得简单，内置缓存、后台更新和流畅的用户交互。用 TanStack Start 处理静态内容、用 TanStack Query 处理交互特性，你既能获得快速的页面加载，又能拥有用户期望的所有现代功能。

@@ -113,7 +113,7 @@ TanStack Start 中的服务器路由遵循与 TanStack Router 相同的基于文
 
 ## 处理服务器路由请求
 
-服务器路由请求默认由 Start 自动处理，或者在自定义的 `src/server.ts` 入口点文件中由 Start 的 `createStartHandler` 处理。
+默认情况下，服务器路由请求由 Start 自动处理；若使用自定义的 `src/server.ts` 入口文件，则由 `createStartHandler` 处理。
 
 Start handler 负责把传入的请求匹配到对应的服务器路由，并执行合适的中间件和 handler。
 
@@ -350,7 +350,7 @@ export const Route = createFileRoute('/hello')({
 
 ## 返回 JSON
 
-用 Response 对象返回 JSON 时，这是常见模式：
+用 Response 对象返回 JSON 时，常见写法如下：
 
 ```ts
 // routes/hello.ts
@@ -425,7 +425,7 @@ export const Route = createFileRoute('/hello')({
 
 ## 在响应中设置请求头
 
-有时你可能需要在响应中设置请求头。你可以通过在 `Response` 构造函数的第二个参数中传一个对象来实现。
+有时你可能需要在响应中设置请求头。只需在 `Response` 构造函数的第二个参数里传一个对象即可。
 
 ```ts
 // routes/hello.ts

@@ -2,9 +2,9 @@
 title: CSS 样式
 ---
 
-TanStack Start 支持你的打包器支持的所有 CSS 模式，并在其之上增加了感知 SSR 的路由资源发现能力。
+TanStack Start 支持你的打包器所能支持的全部 CSS 模式，并在此基础上增加了能感知 SSR 的路由资源发现能力。
 
-使用本指南来选择如何在 React Start 应用中导入 CSS，以及如何配置生产环境的 CSS 行为，比如 SSR 样式表链接、早期提示（Early Hints）和 CSS 内联。
+本指南帮你决定如何在 React Start 应用中导入 CSS，以及如何配置生产环境的 CSS 行为，比如 SSR 样式表链接、早期提示（Early Hints）和 CSS 内联。
 
 ## 选择 CSS 模式
 
@@ -107,7 +107,7 @@ function Modules() {
 
 用 `?url` 导入的 CSS 则不同。Start 只在路由 `head()` 返回链接时才看到该样式表，那发生在 `router.load()` 之后。这些链接仍然可以作为早期提示发送，但只能在 `dynamic` 阶段，与路由 `head().links` 中其他受支持的条目一起。
 
-用一个经验法则：
+简单记住一条经验法则：
 
 - 当你希望 Start 尽可能早地发现路由 CSS 时，用副作用导入或 CSS Modules。
 - 当你想要显式的路由 `head()` 控制、并且能接受更晚的发现时，用 `?url`。
@@ -122,7 +122,7 @@ function Modules() {
   CSS 内联是实验性功能，将来可能发生变化。
 </Callout>
 
-CSS 内联会把 Start manifest 管理的路由 CSS 直接嵌入到生产构建的 SSR HTML 响应中。这可以避免初始路由匹配所需 CSS 的阻塞式样式表请求，从而改善首次渲染。
+CSS 内联会把 Start manifest 管理的路由 CSS 直接嵌入到生产构建的 SSR HTML 响应中。这样就避免了为初始路由匹配所需的 CSS 发起阻塞式请求，从而改善首次渲染。
 
 在 Start 插件选项中用 `server.build.inlineCss` 启用它。传 `true` 是 `{ enabled: true, transformAssets: false }` 的简写。
 
@@ -233,7 +233,7 @@ Start 会把它嵌入为：
 - 严格的内容安全策略（CSP）必须允许内联样式。在路由器上配置 `ssr.nonce`，让 `HeadContent` 能把 nonce 应用到渲染出的 `<style>` 标签，包括内联 CSS。
 - CSS 文件仍然会被发出，供初始响应后的客户端导航和浏览器缓存使用。
 
-当减少请求开销的价值大于更大 HTML 响应的代价（结合你的部署和路由结构）时，使用 CSS 内联。
+如果少发一次请求带来的好处大于 HTML 变大的代价（取决于你的部署和路由结构），就用 CSS 内联。
 
 ## 配置生产 CSS 行为
 

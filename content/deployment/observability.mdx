@@ -2,13 +2,13 @@
 title: 可观测性（Observability）
 ---
 
-可观测性（Observability）是现代 Web 开发的关键方面，让你能够监控、追踪和调试应用的性能与错误。TanStack Start 为可观测性提供了内置模式，并与外部工具无缝集成，为你的应用提供全面的洞察。
+可观测性（Observability）是现代 Web 开发的重要一环，让你能监控、追踪和调试应用的性能与错误。TanStack Start 为可观测性提供了内置模式，并与外部工具无缝集成，让你对应用有全面的了解。
 
 ## 合作伙伴方案：Sentry
 
 [Sentry](https://sentry.io?utm_source=tanstack)
 
-对于全面的可观测性，我们推荐 [Sentry](https://sentry.io?utm_source=tanstack)——我们值得信赖的错误追踪与性能监控合作伙伴。Sentry 提供：
+要做全面的可观测性，我们推荐 [Sentry](https://sentry.io?utm_source=tanstack)——我们值得信赖的错误追踪与性能监控合作伙伴。Sentry 提供：
 
 - **实时错误追踪**——捕获并调试你整个技术栈的错误
 - **性能监控**——追踪慢事务并优化瓶颈
@@ -44,7 +44,7 @@ const serverFn = createServerFn().handler(async () => {
 
 ## 内置可观测性模式
 
-TanStack Start 的架构为无外部依赖的内置可观测性提供了多个切入点：
+TanStack Start 的架构无需外部依赖，就能为内置可观测性提供多个接入点：
 
 ### 服务器函数日志
 
@@ -695,7 +695,7 @@ const tracingMiddleware = createMiddleware().server(
 ```
 
 <Callout type="info" title="注意">
-  上面的 OpenTelemetry 集成是实验性的，需要手动设置。我们正在探索对 OpenTelemetry 的一等公民支持，那将为服务器函数、中间件和路由加载器提供自动插桩（automatic instrumentation）。
+  上面的 OpenTelemetry 集成是实验性的，需要手动设置。我们正在探索对 OpenTelemetry 的一等支持，届时服务器函数、中间件和路由加载器都将获得自动插桩（automatic instrumentation）。
 </Callout>
 
 ### 快速集成模式

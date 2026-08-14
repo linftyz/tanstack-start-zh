@@ -8,7 +8,7 @@ title: 搜索引擎优化（SEO）
 
 ## 什么是真正的 SEO？
 
-SEO（搜索引擎优化，Search Engine Optimization）常常被误解为「在 Google 上排上名」或一个库能神奇提供的选项。实际上，SEO 是一门广泛的学科，核心是交付人们需要的、有价值的内容，并让他们容易找到。
+SEO（搜索引擎优化，Search Engine Optimization）常常被误解为「在 Google 上排上名」或装个库就能自动解决的事。实际上 SEO 涵盖面很广，核心是提供人们需要、有价值的内容，并让他们容易找到。
 
 **技术 SEO（Technical SEO）** 是开发者接触最多的一类 SEO。它涉及使用满足搜索引擎、爬虫、排序器甚至大语言模型技术要求的工具和 API。当有人说某个框架「SEO 支持很好」时，他们通常是指它提供了让这个过程变得简单直接的工具。
 
@@ -25,7 +25,7 @@ TanStack Start 给了你技术 SEO 的积木：
 
 ## 文档 Head 管理
 
-路由上的 `head` 属性是你的 SEO 主要工具。它允许你设置页面标题、meta 描述、Open Graph 标签等。
+路由上的 `head` 属性是你的主要 SEO 工具，可以用它设置页面标题、meta 描述、Open Graph 标签等。
 
 ### 基础 Meta 标签
 
@@ -285,7 +285,7 @@ export default defineConfig({
 
 ### 动态站点地图
 
-对于有动态内容、无法在构建时发现的站点，你可以用[服务器路由](../server-execution/server-routes)创建动态站点地图。可以考虑在你的 CDN 上缓存它以提升性能：
+如果站点内容动态生成、无法在构建时全部发现，你可以用[服务器路由](../server-execution/server-routes)创建动态站点地图。可以考虑在你的 CDN 上缓存它以提升性能：
 
 ```ts
 // src/routes/sitemap[.]xml.ts
@@ -341,7 +341,7 @@ Allow: /
 Sitemap: https://myapp.com/sitemap.xml
 ```
 
-这个文件会在 `/robots.txt` 自动被提供。这是大多数站点最常见的做法。
+Start 会自动在 `/robots.txt` 提供这个文件。这是大多数站点最常见的做法。
 
 ### 动态 robots.txt
 

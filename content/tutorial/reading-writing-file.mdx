@@ -40,7 +40,7 @@ cd devjokes
 
 脚本运行时，会问你几个设置问题。你可以选择适合你的选项，也可以直接按回车接受默认值。
 
-可选地，你可以传入 `--add-on` 标志，获得 Shadcn、Clerk、Convex、TanStack Query 等选项。
+想加更多功能，可以传 `--add-on` 标志，还能选择 Shadcn、Clerk、Convex、TanStack Query 等选项。
 
 设置完成后，安装依赖并启动开发服务器：
 
@@ -151,7 +151,7 @@ export type JokesData = Joke[]
 
 ### 第 1.3 步：创建读取文件的服务器函数
 
-让我们新建一个文件 `src/serverActions/jokesActions.ts`，创建一个服务器函数来执行读写操作。我们将使用 [`createServerFn`](https://tanstack.com/start/latest/docs/framework/react/server-functions) 创建一个服务器函数。
+新建 `src/serverActions/jokesActions.ts`，写一个服务器函数来读写文件。这里我们用 [`createServerFn`](https://tanstack.com/start/latest/docs/framework/react/server-functions) 来创建它。
 
 <Callout type="info" title="译者注：服务器函数是什么？">
   服务器函数是运行在服务器上、但可以直接从客户端调用的函数，本质是一种 RPC（远程过程调用）。用 `createServerFn` 创建后，客户端调用它就会发起一次网络请求到服务器。
@@ -171,7 +171,7 @@ export const getJokes = createServerFn({ method: 'GET' }).handler(async () => {
 })
 ```
 
-在这段代码中，我们用 `createServerFn` 创建了一个服务器函数，从 JSON 文件中读取段子。`handler` 函数是我们用 `fs` 模块读取文件的地方。
+在这段代码中，我们用 `createServerFn` 创建了一个服务器函数，从 JSON 文件中读取段子。在 `handler` 函数里，我们用 `fs` 模块读取文件。
 
 <Callout type="info" title="译者注：node:fs 是什么？">
   `node:fs` 是 Node.js 自带的文件系统模块，`fs.promises.readFile` 用于读取文件内容，第 2 步还会用到 `writeFile` 来写入文件。
@@ -462,7 +462,7 @@ export function JokeForm() {
 
 ## 理解各部分如何协同工作
 
-让我们拆解应用的不同部分是如何协同工作的：
+下面拆解一下应用的各部分是怎么协同工作的：
 
 1. **服务器函数**：在服务器上运行，处理数据操作
    - `getJokes`：从我们的 JSON 文件读取段子

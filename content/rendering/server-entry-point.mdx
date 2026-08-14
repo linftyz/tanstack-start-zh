@@ -18,7 +18,7 @@ export default {
 }
 ```
 
-TanStack Start 提供了一个包装器，让创建过程类型安全。这是在 `src/server.ts` 文件中完成的。
+TanStack Start 提供了一个包装器，让创建过程具备类型安全。这一步在 `src/server.ts` 文件中完成。
 
 ```tsx
 // src/server.ts
@@ -31,7 +31,7 @@ export default createServerEntry({
 })
 ```
 
-无论我们是静态生成应用还是动态提供应用，`server.ts` 文件都是做所有 SSR 相关工作的入口点，也负责处理服务器路由和服务器函数的请求。
+无论应用是静态生成还是动态提供，`server.ts` 文件都是做所有 SSR 相关工作的入口点，也负责处理服务器路由和服务器函数的请求。
 
 ## 自定义服务器 handler
 

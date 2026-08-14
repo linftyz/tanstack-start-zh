@@ -10,7 +10,7 @@ title: 延迟水合（Deferred Hydration）
 
 延迟水合（Deferred Hydration）作用于这份初始文档的水合工作。应用启动运行之后，后续的客户端导航是通过客户端应用渲染的，没有初始的服务端 HTML 需要 Start 保留。
 
-默认情况下，TanStack Start 会水合整个文档。这通常是最简单、最安全的行为，但大型页面可能会把可观的启动时间花在加载 JavaScript 和水合用户可能并不需要的页面部分上。
+默认情况下，TanStack Start 会水合整个文档。这通常是最简单、最安全的行为，但大型页面相当一部分启动时间，可能都花在加载 JavaScript、以及水合用户未必用得上的页面部分上。
 
 延迟水合让你可以把页面中选定的部分标记为「暂不交互」。服务端 HTML 仍然保留在文档中，但 TanStack Start 会等到某个策略（strategy）说「时间到了」才水合那个边界。默认情况下，编译器还会把边界内的子内容移动到单独的 JavaScript chunk 中，让浏览器也能延迟加载那些代码。
 
@@ -33,7 +33,7 @@ export function ProductPage() {
 }
 ```
 
-在初始服务端响应中，`Reviews` 仍然会被渲染成 HTML。在初始客户端水合阶段，这份 HTML 会被保留，但 `Reviews` 的 React 树还不会水合。当边界进入视口 `400px` 范围内时，TanStack Start 加载延迟的子 chunk 并水合该边界。
+在初始服务端响应中，`Reviews` 仍然会被渲染成 HTML。在初始客户端水合阶段，这份 HTML 会被保留，但 `Reviews` 的 React 树还不会水合。当边界进入到距离视口 `400px` 以内时，TanStack Start 加载延迟的子 chunk 并水合该边界。
 
 `Hydrate` 只保留初始文档中存在的服务端 HTML。如果同一个边界在更晚的时候才首次挂载，比如在客户端导航之后，就没有服务端 HTML 可以保留了，所以它会在客户端正常渲染。
 
@@ -69,7 +69,7 @@ Astro 从静态出发，问「什么应该活过来？」每个答案都是一�
 
 TanStack Start 从完全交互出发，问「什么可以等？」默认情况下整个文档作为一个 React 树水合；`Hydrate` 边界是这棵树内部的门（gate）。上下文、状态和事件正常流动，水合是父级优先的。
 
-相同的触发词，不同的底层：Astro 组合多个运行时，Start 只调度一个运行时。这就是为什么 Start 有 `interaction()`、`condition()` 和意图冒泡（intent bubbling），而 Astro 有多框架能力。
+相同的触发词，不同的底层：Astro 组合多个运行时，Start 只调度一个运行时。因此 Start 提供 `interaction()`、`condition()` 和意图冒泡（intent bubbling），而 Astro 则需要支持多种框架。
 
 ## 与 React 选择性水合（Selective Hydration）对比
 
@@ -136,7 +136,7 @@ export function RecommendationsBoundary() {
 
 这会同时延迟水合工作和子 JavaScript 的加载。
 
-当子代码很小或已经在别处需要时，设置 `split={false}`，只延迟水合工作：
+当子代码很小、或别处已经需要它时，设置 `split={false}`，只延迟水合工作：
 
 ```tsx
 import { Hydrate } from '@tanstack/react-start'
@@ -266,7 +266,7 @@ export function RecommendationsBoundary() {
 }
 ```
 
-这对那些可见或近在眼前、但只有在用户伸手去用时才重要的昂贵控件很有用。
+这对那些可见或近在眼前、但只有用户伸手去用时才用得上的开销大的（重型）控件很有用。
 
 ### 不做代码分割，只延迟水合
 
@@ -283,7 +283,7 @@ export function BadgeBoundary() {
 }
 ```
 
-当 JavaScript 已经是启动打包产物的一部分，或单独的 child chunk 不值得时，使用这种方式。
+当 JavaScript 已经是启动打包产物的一部分，或单独拆出 child chunk 不值得时，使用这种方式。
 
 ### 保持初始 SSR HTML 静态
 
@@ -300,7 +300,7 @@ export function MarketingPage() {
 }
 ```
 
-`never()` 保留现有的服务端 HTML，并且在初始文档水合期间不水合该边界。如果同一个边界在客户端导航期间更晚挂载，它会正常渲染，因为没有初始服务端 HTML 需要保留。`never()` 不能作为预取策略使用。
+`never()` 保留现有的服务端 HTML，并且在初始文档水合期间不水合该边界。如果同一边界在客户端导航之后才挂载，它会正常渲染，因为没有初始服务端 HTML 需要保留。`never()` 不能作为预取策略使用。
 
 ### 复用 Hydrate props
 
@@ -329,7 +329,7 @@ export function Page() {
 }
 ```
 
-内联的 `when` 和 `prefetch` 函数是被支持的。你不需要把它们包在 `useCallback` 里；TanStack Start 会在内部保留最新的回调，不会仅仅因为函数身份改变就重新注册水合监听器。如果边界含义发生了变化，用常规的 React `key` 来创建新边界。
+内联的 `when` 和 `prefetch` 函数也支持。你不需要把它们包在 `useCallback` 里；TanStack Start 会在内部保留最新的回调，不会仅仅因为函数身份改变就重新注册水合监听器。如果边界含义发生了变化，用常规的 React `key` 来创建新边界。
 
 ## Hydrate Props 参考
 
@@ -444,7 +444,7 @@ export function CartRecommendationsBoundary() {
 </Hydrate>
 ```
 
-请有意地使用这个区别。当资源是首次水合渲染所必需时，使用 await。当资源只是一个有用的先手优势时，使用即发即弃。
+这个区别值得刻意使用。当资源是首次水合渲染所必需时，使用 await。当资源只是一个有用的先手优势时，使用即发即弃。
 
 ## 兜底（Fallback）
 
@@ -468,7 +468,7 @@ export function CartRecommendationsBoundary() {
 
 延迟水合是对 React 初始水合工作的性能提示。如果边界外部的 state、props、context 或 store 更新要求 React 在门（gate）打开之前在边界内部做 reconciliation，React 可能会比策略通常允许的更早水合延迟边界。这保证了正确性，并避免在周围应用发生变化后显示过时的服务端 HTML。
 
-`never()` 是初始文档水合的例外。把它当作有意静态的 SSR HTML。不要依赖父级更新让 `never()` 边界变得可交互。如果同一个边界在客户端导航期间更晚挂载，它会正常渲染。
+`never()` 是初始文档水合的例外。把它当作刻意保持静态的 SSR HTML。不要依赖父级更新让 `never()` 边界变得可交互。如果同一边界在客户端导航之后才挂载，它会正常渲染。
 
 ## 嵌套边界
 
@@ -532,11 +532,11 @@ export function ProductPage() {
 
 ## 提取限制
 
-编译器支持的 `Hydrate` 分割，是通过把边界的子内容移入一个生成的虚拟模块，并通过一个 lazy 组件渲染它们来实现的。这给了 TanStack Start 一个可以稍后加载的独立子 chunk，但也意味着编译器必须能安全地移动 JSX。
+编译器的 `Hydrate` 分割，做法是把边界的子内容移入一个生成的虚拟模块，再用一个 lazy 组件渲染它们。这给了 TanStack Start 一个可以稍后加载的独立子 chunk，但也意味着编译器必须能安全地移动 JSX。
 
 把你想分割的组件直接放在 `Hydrate` 内部。如果你把它藏在不可见的 `children` props 后面，编译器就无法在使用点静态地把那些子内容提取到生成的子 chunk 中。
 
-分割的边界必须使用从 `@tanstack/react-start` 静态导入的 `Hydrate` 组件。重命名该导入是被支持的：
+分割的边界必须使用从 `@tanstack/react-start` 静态导入的 `Hydrate` 组件。也支持重命名该导入：
 
 ```tsx
 import { Hydrate as Deferred } from '@tanstack/react-start'

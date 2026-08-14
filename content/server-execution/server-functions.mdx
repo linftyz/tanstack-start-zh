@@ -4,7 +4,7 @@ title: 服务器函数（Server Functions）
 
 ## 什么是服务器函数？
 
-服务器函数（Server Functions）让你定义只能在服务器上运行的逻辑，并可以从应用的任何地方调用——加载器（Loader）、组件、hooks 或其他服务器函数。它们在服务器上运行，但可以从客户端代码无缝调用。
+服务器函数（Server Functions）让你定义只能在服务器上运行的逻辑，并可从应用的任何地方调用——加载器（Loader）、组件、hooks 或其他服务器函数，包括客户端代码。
 
 ```tsx
 import { createServerFn } from '@tanstack/react-start'
@@ -47,7 +47,7 @@ export const startInstance = createStart(() => ({
 }))
 ```
 
-默认情况下，`Origin` 和 `Referer` 检查会与传入请求的 URL 来源进行比对。如果你的部署需要允许不同的公开来源，可以在 CSRF 中间件上配置：`createCsrfMiddleware({ origin: 'https://app.example.com' })`。
+默认情况下，`Origin` 和 `Referer` 请求头会与传入请求的 URL 来源比对。如果你的部署需要允许不同的公开来源，可以在 CSRF 中间件上配置：`createCsrfMiddleware({ origin: 'https://app.example.com' })`。
 
 <Callout type="info" title="提示">
   默认情况下，不带任何这些请求头（`Sec-Fetch-Site`、`Origin` 或 `Referer`）的请求会被拒绝。如果你的部署会剥离这些请求头，并且你有其他层能保证服务器函数请求来自同源，可以启用 `createCsrfMiddleware({ filter: (ctx) => ctx.handlerType === 'serverFn', allowRequestsWithoutOriginCheck: true })`。
@@ -100,7 +100,7 @@ function PostList() {
 
 ## 文件组织
 
-对于较大的应用，可以考虑把服务端代码拆分到独立文件中。这里是一种做法：
+对于较大的应用，可以考虑把服务端代码拆分到独立文件中。一种常见的做法是：
 
 ```
 src/utils/
@@ -164,7 +164,7 @@ function UserProfile({ id }) {
 
 ## 参数与校验
 
-服务器函数接收一个单一的 `data` 参数。由于它们要跨越网络边界，校验能确保类型安全和运行时的正确性。
+服务器函数只接收一个 `data` 参数。由于它们要跨越网络边界，校验能确保类型安全和运行时的正确性。
 
 ### 基本参数
 
@@ -230,7 +230,7 @@ export const submitForm = createServerFn({ method: 'POST' })
 - 校验器的输入类型必须可序列化。`POST` 服务器函数还允许使用 `FormData`。
 - handler 的返回类型必须可序列化。允许返回 `Response` 对象。
 
-这种默认行为被称为 `strict`（严格）模式。如果你确实需要退出这些类型层面的序列化检查，可以给 `createServerFn` 传 `strict` 选项：
+这种默认行为被称为 `strict`（严格）模式。如果你确实想绕过这些类型层面的序列化检查，可以给 `createServerFn` 传 `strict` 选项：
 
 ```tsx
 // Disable input and output serialization type checks
@@ -263,7 +263,7 @@ export const looseOutputServerFn = createServerFn({
 
 ## 错误处理与重定向
 
-服务器函数可以抛出错误、重定向（redirect）和未找到（not-found）响应，当从路由生命周期或使用 `useServerFn()` 的组件中调用时，这些会被自动处理。
+从路由生命周期或使用 `useServerFn()` 的组件中调用服务器函数时，抛出的错误、重定向（redirect）和未找到（not-found）响应都会被自动处理。
 
 ### 基本错误
 
@@ -424,7 +424,7 @@ export const getMyOrders = createServerFn({ method: 'GET' }).handler(
 
 ### 生产构建的函数 ID 生成
 
-服务器函数底层通过一个生成出来的、稳定的函数 ID 寻址。这些 ID 被嵌入到客户端/SSR 构建中，服务器在运行时用它定位并导入正确的模块。
+服务器函数底层通过一个生成的稳定函数 ID 来寻址。这些 ID 被嵌入到客户端/SSR 构建中，服务器在运行时用它定位并导入正确的模块。
 
 默认情况下，ID 是同一 seed 的 SHA256 哈希，以保持打包产物紧凑并避免泄漏文件路径。
 如果两个服务器函数最终得到相同的 ID（包括使用自定义生成器的情况），系统会通过追加递增后缀（如 `_1`、`_2`）来去重。

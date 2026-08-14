@@ -184,7 +184,7 @@ root { ssr: undefined }
 
 ## 如何禁用根路由的 SSR？
 
-你可以禁用根路由组件的服务端渲染，但 `<html>` 外壳仍然需要在服务器上渲染。这个外壳通过 `shellComponent` 属性配置，它接收一个 `children` 属性。`shellComponent` 总是被 SSR，它分别包裹着根 `component`、根 `errorComponent` 或根 `notFound` 组件。
+你可以禁用根路由组件的服务端渲染，但 `<html>` 外壳仍然需要在服务器上渲染。这个外壳通过 `shellComponent` 属性配置，它接收一个 `children` 属性。`shellComponent` 总是参与 SSR，分别包裹根 `component`、根 `errorComponent` 或根 `notFound` 组件。
 
 一个为路由组件禁用 SSR 的根路由最小配置是这样的：
 

@@ -220,12 +220,12 @@ const loggingMiddleware = createMiddleware({ type: 'function' })
 - `server`：定义中间件在服务器上执行的逻辑，位于服务器函数执行之前（和之后）。
 
 <Callout type="info" title="注意">
-  如果你在使用 TypeScript——希望如此——这些方法的调用顺序由类型系统强制保证，以最大化类型推断和类型安全。
+  如果你在使用 TypeScript（当然，建议你用），这些方法的调用顺序会由类型系统强制保证，以最大化类型推断和类型安全。
 </Callout>
 
 ### `.client` 方法
 
-`.client` 方法用于定义中间件的客户端逻辑，它会包裹对服务器的 RPC 调用的执行和结果。
+`.client` 方法用于定义中间件的客户端逻辑，它会包住一次对服务器的 RPC 调用——包括调用的执行和结果。
 
 ```tsx
 import { createMiddleware } from '@tanstack/react-start'
@@ -304,7 +304,7 @@ sequenceDiagram
 
 ### 通过 `next` 提供上下文
 
-`next` 函数可以用一个带 `context` 属性的对象调用（值为对象）。你传给这个 `context` 值的任何属性都会合并进父级 `context`，并提供给下一个中间件。
+调用 `next` 时，可以传入一个带 `context` 属性的对象，`context` 的值本身也是对象。你传给这个 `context` 值的任何属性都会合并进父级 `context`，并提供给下一个中间件。
 
 ```tsx
 import { createMiddleware } from '@tanstack/react-start'
@@ -329,7 +329,7 @@ const loggingMiddleware = createMiddleware({ type: 'function' })
 
 ### 把客户端上下文发送到服务器
 
-**默认情况下，客户端上下文不会发送到服务器，因为这可能会意外地向服务器发送很大的负载。** 如果你需要把客户端上下文发送到服务器，必须在调用 `next` 函数时带上 `sendContext` 属性和对象，以向服务器传输任何数据。传给 `sendContext` 的任何属性都会被合并、序列化，并随着数据一起发送到服务器，并且会出现在任何嵌套服务端中间件的常规 context 对象中。
+**默认情况下，客户端上下文不会发送到服务器，因为这可能会意外地向服务器发送很大的负载。** 如果你需要把客户端上下文发送到服务器，必须通过带 `sendContext` 属性的对象来调用 `next`，把数据传给服务器。传给 `sendContext` 的任何属性都会被合并、序列化，并随着数据一起发送到服务器，并且会出现在任何嵌套服务端中间件的常规 context 对象中。
 
 ```tsx
 import { createMiddleware } from '@tanstack/react-start'
@@ -385,11 +385,11 @@ const requestLogger = createMiddleware({ type: 'function' })
   })
 ```
 
-始终从服务器可信的来源（`authMiddleware` 里的 cookie + 数据库查询）推导 session 本身，绝不要从 `sendContext` 获取。凡是客户端能发送的东西，客户端都可能说谎。
+始终从服务器可信的来源（`authMiddleware` 里的 cookie + 数据库查询）推导 session 本身，绝不要从 `sendContext` 获取。客户端能发出的任何东西都可能是假的。
 
 ### 把服务器上下文发送到客户端
 
-与把客户端上下文发送到服务器类似，你也可以通过调用 `next` 函数并带上 `sendContext` 属性和对象，把服务器上下文发送到客户端。传给 `sendContext` 的任何属性都会被合并、序列化，并随着响应一起发送到客户端，并且会出现在任何嵌套客户端中间件的常规 context 对象中。在 `client` 中调用 `next` 返回的对象包含服务器发送给客户端的 context，并且是类型安全的。
+与把客户端上下文发送到服务器类似，你也可以通过带 `sendContext` 属性的对象来调用 `next`，把服务器上下文发送到客户端。传给 `sendContext` 的任何属性都会被合并、序列化，并随着响应一起发送到客户端，并且会出现在任何嵌套客户端中间件的常规 context 对象中。在 `client` 中调用 `next` 返回的对象包含服务器发送给客户端的 context，并且是类型安全的。
 
 <Callout type="warn" title="警告">
   在 `client` 中，`next` 的返回类型只能从当前中间件链中已知的中间件推断。因此 `next` 最准确的返回类型位于中间件链末尾的中间件中。
@@ -470,7 +470,7 @@ export const startInstance = createStart(() => ({
 }))
 ```
 
-默认情况下，`Origin` 和 `Referer` 检查会与传入请求的 URL 来源进行比对。如果你的部署需要允许不同的公开来源，可以在 CSRF 中间件上配置：`createCsrfMiddleware({ origin: 'https://app.example.com' })`。
+默认情况下，`Origin` 和 `Referer` 请求头会与传入请求的 URL 来源比对。如果你的部署需要允许不同的公开来源，可以在 CSRF 中间件上配置：`createCsrfMiddleware({ origin: 'https://app.example.com' })`。
 
 默认情况下，`createCsrfMiddleware()` 会校验中间件处理的每个请求。当你在全局安装它用于服务器函数保护时，使用 `filter: (ctx) => ctx.handlerType === 'serverFn'`。它会用 `Sec-Fetch-Site`、`Origin` 或 `Referer` 请求头校验同源浏览器请求元数据，并拒绝无法证明是同源的请求。
 

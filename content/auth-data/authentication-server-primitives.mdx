@@ -14,7 +14,7 @@ title: 认证服务器原语
 - **路由/UI 层**（Router 的 auth-and-guards）：把未认证用户从他们无法使用的页面重定向走、基于角色/权限控制 UI、展示登录表单，以及避免触发注定会失败的请求。
 
 <Callout type="warn" title="注意">
-  **路由守卫不是数据授权边界。** 服务器函数和服务器路由是 API 端点，它们可以独立于调用它们的路由被访问。认证必须在接触私有数据的端点的 handler 或中间件中强制执行。`beforeLoad` 是用来做路由 UX 的。
+  **路由守卫不是数据授权边界。** 服务器函数和服务器路由本质上是 API 端点，可以脱离调用它们的路由被直接访问。认证必须在接触私有数据的端点的 handler 或中间件中强制执行。`beforeLoad` 是用来做路由 UX 的。
 </Callout>
 
 ## 会话 Cookie
@@ -140,7 +140,7 @@ export const login = createServerFn({ method: 'POST' })
   })
 ```
 
-`Invalid email or password`（邮箱或密码无效）这条消息在「用户不存在」和「密码错误」两种情况下完全一致。上面的 dummy-hash 技术还让执行时间也一致：如果不这样做，「用户不存在」分支会立刻返回，而「密码错误」分支要花约 100ms 做哈希比较，这会在网络上泄露账户是否存在。
+`Invalid email or password`（邮箱或密码无效）这条消息在「用户不存在」和「密码错误」两种情况下完全一致。上面的 dummy-hash 技术还让执行时间也一致：如果不这样做，「用户不存在」分支会立刻返回，而「密码错误」分支要花约 100ms 做哈希比较，攻击者通过测量响应时间，就能判断账户是否存在。
 
 <Callout type="info" title="译者注：dummy-hash 与用户枚举防护">
   认证里有个经典攻击叫「用户枚举（user enumeration）」：攻击者通过观察响应时间、报错文案、状态码的差异，来判断某个邮箱是否已注册。防御要点是让「用户不存在」和「密码错误」的**响应完全一致**——包括返回内容和耗时。上面的 `DUMMY_PASSWORD_HASH` 就是为了让两种情况都执行一次密码哈希比较，拉平耗时。
@@ -319,7 +319,7 @@ export const login = createServerFn({ method: 'POST' }).middleware([
 
 ## 会话轮换
 
-每当用户的权限发生变化——登录、登出、改密码、授予角色——都销毁旧会话并签发新会话。这能中和会话固定攻击（session-fixation）：攻击者在权限变更之前把自制的会话 ID 植入受害者浏览器。
+每当用户的权限发生变化——登录、登出、改密码、授予角色——都销毁旧会话并签发新会话。这能抵御会话固定攻击（session-fixation）：攻击者在权限变更之前把自制的会话 ID 植入受害者浏览器。
 
 ```ts
 // On login: revoke any pre-login session, create fresh.

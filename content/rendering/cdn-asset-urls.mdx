@@ -6,7 +6,7 @@ title: CDN 资源 URL（CDN Asset URLs）
   `transformAssets` 是实验性功能，将来可能发生变化。
 </Callout>
 
-当你需要 TanStack Start 在运行时重写 manifest 管理的资源 URL 时，使用本指南。最常见的场景是：从一个只有在服务器启动时才知道来源（或者每个请求来源不同）的 CDN 提供 JavaScript 和 CSS。
+当你需要 TanStack Start 在运行时重写 manifest 管理的资源 URL 时，使用本指南。最常见的场景是：CDN 的来源只有在服务器启动时才知道（或每个请求各不相同），从这样的 CDN 提供 JavaScript 和 CSS。
 
 本指南讲的是资源 URL 重写。关于选择 CSS 导入模式和配置 CSS 内联，请看[CSS 样式](../styling-metadata/css-styling)指南。
 
@@ -302,7 +302,7 @@ CSS 内部的绝对 URL、协议相对 URL、data URL 和 hash 引用会保持�
 
 只有当转换依赖按请求的数据时才用 `cache: false`。对于静态 CDN 前缀，默认的 `cache: true` 更快更简单。
 
-如果你想避免在第一个用户请求期间做第一次缓存的转换，设置 `warmup: true`。Start 会在服务器启动时在后台计算转换后的 manifest。
+如果你想避免在第一个用户请求期间才进行首次缓存转换，设置 `warmup: true`。Start 会在服务器启动时在后台计算转换后的 manifest。
 
 ```ts
 transformAssets: {
@@ -320,7 +320,7 @@ transformAssets: {
 
 `transformAssets` 会重写 SSR HTML 中的 URL：script 预加载提示、stylesheet 链接和客户端入口脚本。这意味着浏览器初次页面加载可以从 CDN 获取这些资源。
 
-当用户进行客户端导航时，TanStack Router 使用带打包器内置路径的 `import()` 调用懒加载路由 chunk。配置你的打包器，让这些异步 chunk URL 相对于 `transformAssets` 重写到 CDN 的客户端入口脚本解析。
+当用户进行客户端导航时，TanStack Router 用 `import()` 调用懒加载路由 chunk，路径由打包器解析。请配置打包器，让这些异步 chunk 的 URL 相对于客户端入口脚本解析——该脚本会被 `transformAssets` 重写到 CDN。
 
 ```ts title="vite.config.ts" tab="Vite"
 import { defineConfig } from 'vite'

@@ -4,7 +4,7 @@ title: 环境变量（Environment Variables）
 
 import { Tabs, Tab } from 'fumadocs-ui/components/tabs'
 
-学习如何在 TanStack Start 应用中跨不同场景（服务器函数、客户端代码、构建过程）安全地配置和使用环境变量（Environment Variables）。
+学习如何在 TanStack Start 应用中，在不同场景下（服务器函数、客户端代码、构建过程）安全地配置和使用环境变量（Environment Variables）。
 
 <Callout type="warn" title="重要">
   **按请求读取环境变量，而不是在模块作用域读取。** 在 Cloudflare Workers 和其他边缘 SSR 运行时中，环境变量是在请求时注入的——模块作用域里的 `process.env.X` 读取发生在环境变量存在之前，即使在服务端也会得到 `undefined`。始终在 `.handler()`、中间件的 `.server()`、服务器路由处理器或其他按请求执行的回调中读取 `process.env`。在模块作用域读取还会有把密钥内联进客户端打包产物的风险。（在 Cloudflare Workers 上，从任何地方——包括模块作用域——读取环境变量的标准方式是 [`cloudflare:workers` env binding](https://developers.cloudflare.com/workers/configuration/environment-variables/)。）
@@ -12,7 +12,7 @@ import { Tabs, Tab } from 'fumadocs-ui/components/tabs'
 
 ## 快速上手
 
-TanStack Start 会自动加载 `.env` 文件，并让变量在服务端和客户端环境中都可用，同时保持正确的安全边界。服务端代码可以从 `process.env` 读取无前缀的变量；客户端代码只能读取你的构建工具公开前缀（public prefix）暴露出来的变量。
+TanStack Start 会自动加载 `.env` 文件，并让变量在服务端和客户端环境中都可用，同时维持清晰的安全边界。服务端代码可以从 `process.env` 读取无前缀的变量；客户端代码只能读取构建工具通过公开前缀（public prefix）暴露出来的变量。
 
 <Tabs items={["Vite", "Rsbuild"]}>
   <Tab value="Vite">
@@ -150,7 +150,7 @@ const authenticateUser = createServerFn()
 </Tabs>
 
 <Callout type="info" title="译者注：为什么客户端变量需要前缀？">
-  这是前端构建工具的通行的安全机制：只有带公开前缀（`VITE_` / `PUBLIC_`）的变量会被打包进客户端代码。没有前缀的变量（比如 `DATABASE_URL`）在客户端代码里读到的会是 `undefined`。所以任何不想暴露给用户的密钥，都不要加公开前缀，并且只在服务端代码里读取。
+  这是前端构建工具普遍采用的安全机制：只有带公开前缀（`VITE_` / `PUBLIC_`）的变量会被打包进客户端代码。没有前缀的变量（比如 `DATABASE_URL`）在客户端代码里读到的会是 `undefined`。所以任何不想暴露给用户的密钥，都不要加公开前缀，并且只在服务端代码里读取。
 </Callout>
 
 ## 环境文件配置
@@ -587,7 +587,7 @@ interface ImportMetaEnv {
 
 ### 静态 `NODE_ENV` 替换
 
-默认情况下，TanStack Start 会在构建时对**服务端构建**中的 `process.env.NODE_ENV` 做静态替换。这使得服务端打包产物中仅用于开发的代码路径可以被死代码消除（tree-shaking）掉。
+默认情况下，TanStack Start 会在构建时对**服务端构建**中的 `process.env.NODE_ENV` 做静态替换。这样，服务端打包产物里仅用于开发的代码路径就会被 tree-shaking 掉。
 
 **为什么这很重要：** Vite 会自动替换客户端构建中的 `process.env.NODE_ENV`，但服务端构建运行在 Node.js 中，那里的 `process.env` 是真实的运行时对象。如果没有静态替换，类似这样的代码会留在你的生产服务端打包产物中：
 
